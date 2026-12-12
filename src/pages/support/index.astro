@@ -1,0 +1,41 @@
+---
+import ContactSupport from '@/components/ContactSupport.astro';
+import DocsLayout from '@/layouts/DocsLayout.astro';
+import { SITE } from '@/config';
+import { areaLabel, entryUrl, getSupportGroups } from '@/lib/content';
+import { areaBreadcrumbJsonLd } from '@/lib/seo';
+
+const groups = await getSupportGroups();
+---
+
+<DocsLayout
+  area="support"
+  title={areaLabel('support')}
+  description={`Answers to common ${SITE.name} questions: troubleshooting deliveries and signatures, security and account access.`}
+  jsonLd={areaBreadcrumbJsonLd('support', Astro.site)}
+  heading="Support"
+  lead="Answers to common questions and fixes for the problems we see most often."
+>
+  <div class="space-y-12">
+    {
+      groups.map((group) => (
+        <section aria-labelledby={`category-${group.value}`}>
+          <h2 id={`category-${group.value}`} class="mb-4 text-xl font-semibold tracking-tight text-fg">
+            {group.label}
+          </h2>
+          <ul class="grid gap-4 sm:grid-cols-2">
+            {group.items.map((article) => (
+              <li class="flex">
+                <a href={entryUrl(article)} class="card w-full">
+                  <span class="card__title">{article.data.title}</span>
+                  {article.data.description && <span class="line-clamp-3">{article.data.description}</span>}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+  <ContactSupport />
+</DocsLayout>

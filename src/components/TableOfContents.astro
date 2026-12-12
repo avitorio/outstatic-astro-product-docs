@@ -1,0 +1,69 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  headings: MarkdownHeading[];
+  /** Hide the "On this page" heading, e.g. when a <summary> already labels the list. */
+  showHeading?: boolean;
+}
+
+const { headings, showHeading = true } = Astro.props;
+// Only h2 and h3 are listed; deeper levels make the list noisy.
+const items = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
+---
+
+{
+  items.length > 1 && (
+    <nav aria-label="On this page" class="text-sm" data-toc>
+      {showHeading && (
+        <p class="mb-3 text-xs font-semibold tracking-wide text-fg uppercase" aria-hidden="true">
+          On this page
+        </p>
+      )}
+      <ol class="space-y-1 border-l border-border">
+        {items.map((heading) => (
+          <li>
+            <a
+              href={`#${heading.slug}`}
+              class:list={[
+                '-ml-px block border-l-2 border-transparent py-0.5 leading-snug text-muted transition-colors hover:text-fg aria-[current=true]:border-accent aria-[current=true]:text-accent',
+                heading.depth === 3 ? 'pl-6' : 'pl-3',
+              ]}
+            >
+              {heading.text}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  )
+}
+
+<script>
+  // Highlight the section that is currently being read.
+  for (const toc of document.querySelectorAll<HTMLElement>('[data-toc]')) {
+    const links = [...toc.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')];
+    const targets = links
+      .map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1))))
+      .filter((target): target is HTMLElement => target !== null);
+
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      let active: HTMLElement | undefined = targets[0];
+      for (const target of targets) {
+        if (target.getBoundingClientRect().top < 140) active = target;
+      }
+      // At the very bottom, the last heading may never reach the top: highlight it anyway.
+      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) active = targets.at(-1);
+      for (const link of links) {
+        link.setAttribute('aria-current', String(link.hash === `#${active?.id}`));
+      }
+    };
+
+    if (targets.length) {
+      update();
+      addEventListener('scroll', () => (frame ||= requestAnimationFrame(update)), { passive: true });
+    }
+  }
+</script>

@@ -1,0 +1,10 @@
+---
+/**
+ * Used automatically for Markdown tables (see index.ts): wraps the table so wide tables
+ * scroll sideways on small screens instead of stretching the page.
+ */
+---
+
+<div class="table-wrapper" tabindex="0">
+  <table {...Astro.props}><slot /></table>
+</div>

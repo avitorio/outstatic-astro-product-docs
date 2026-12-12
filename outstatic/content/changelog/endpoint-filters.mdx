@@ -1,0 +1,26 @@
+---
+title: "Payload filters for endpoints"
+status: "published"
+description: "Endpoints can now filter events on payload fields, not just event types, and the dashboard can test a filter before you save it."
+version: "1.4.0"
+publishedAt: "2026-08-12T14:00:00.000Z"
+tags:
+  - label: "New"
+    value: "new"
+  - label: "Improved"
+    value: "improved"
+author:
+  name: "Riley Chen"
+  picture: "/images/avatar-riley-chen.svg"
+slug: "endpoint-filters"
+---
+
+## New
+
+- **Payload filters.** Add a `filter` to an endpoint to receive only the events whose payload matches, like invoices for paid plans. Operators: `eq`, `neq`, `in`, `exists`, `gt` and `lt`. See [Route events to different services with filters](/guides/route-events-with-filters/).
+- **Test filter** in the dashboard: paste a payload and see which endpoints would receive it.
+
+## Improved
+
+- Event type patterns now accept a wildcard in the middle, like `invoice.*.failed`.
+- The endpoint list shows each endpoint's subscribed event types.

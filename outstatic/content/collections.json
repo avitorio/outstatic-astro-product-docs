@@ -1,0 +1,32 @@
+[
+  {
+    "title": "Docs",
+    "slug": "docs",
+    "path": "outstatic/content/docs",
+    "parent": null
+  },
+  {
+    "title": "Guides",
+    "slug": "guides",
+    "path": "outstatic/content/guides",
+    "parent": null
+  },
+  {
+    "title": "API Reference",
+    "slug": "api",
+    "path": "outstatic/content/api",
+    "parent": null
+  },
+  {
+    "title": "Changelog",
+    "slug": "changelog",
+    "path": "outstatic/content/changelog",
+    "parent": null
+  },
+  {
+    "title": "Support",
+    "slug": "support",
+    "path": "outstatic/content/support",
+    "parent": null
+  }
+]

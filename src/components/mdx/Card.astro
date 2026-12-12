@@ -1,0 +1,28 @@
+---
+/**
+ * A card with a title, an optional icon and a short Markdown body. With `href`, the whole
+ * card is a link. Put several inside <CardGrid>.
+ *
+ * <Card title="Quickstart" href="/docs/quickstart/" icon="rocket">Send your first event.</Card>
+ *
+ * Icons: any name from src/components/Icon.astro, e.g. rocket, book, code, sparkles, lifebuoy, layers.
+ */
+import Icon, { type IconName } from '@/components/Icon.astro';
+
+interface Props {
+  title: string;
+  href?: string;
+  icon?: IconName;
+}
+
+const { title, href, icon } = Astro.props;
+const Element = href ? 'a' : 'div';
+---
+
+<Element href={href} class:list={['card', href && 'not-prose']}>
+  <p class="card__title">
+    {icon && <Icon name={icon} size={18} class="card__icon" />}
+    <span>{title}</span>
+  </p>
+  <div class="card__body"><slot /></div>
+</Element>

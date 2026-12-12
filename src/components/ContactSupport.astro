@@ -1,0 +1,15 @@
+---
+import Icon from '@/components/Icon.astro';
+import { SITE } from '@/config';
+---
+
+<aside class="not-prose mt-12 flex items-start gap-4 rounded-xl border border-border bg-surface p-5" data-pagefind-ignore>
+  <Icon name="lifebuoy" size={24} class="mt-0.5 shrink-0 text-accent" />
+  <div class="text-sm">
+    <p class="font-semibold text-fg">Still stuck?</p>
+    <p class="mt-1 text-muted">
+      Email <a href={`mailto:${SITE.supportEmail}`} class="font-medium text-accent hover:underline">{SITE.supportEmail}</a>
+      and include the IDs of the requests or objects involved. Never send API keys or secrets.
+    </p>
+  </div>
+</aside>

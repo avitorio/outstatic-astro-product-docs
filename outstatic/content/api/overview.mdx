@@ -1,0 +1,85 @@
+---
+title: "API overview"
+status: "published"
+description: "Base URL, authentication, request and response formats, pagination, idempotency and errors for the Relay REST API."
+group: "overview"
+order: 1
+publishedAt: "2026-10-01T09:00:00.000Z"
+updatedAt: "2026-12-02T10:00:00.000Z"
+author:
+  name: "Sam Okafor"
+  picture: "/images/avatar-sam-okafor.svg"
+slug: "overview"
+---
+
+import { Callout } from '@/components/mdx';
+
+The Relay API is a JSON REST API. Every request is made over HTTPS to one base URL:
+
+```text
+https://api.relay.example.com/v1
+```
+
+## Authentication
+
+Send your API key as a bearer token. Test keys (`rly_test_`) and live keys (`rly_live_`) work against separate data. See [Authentication](/docs/authentication/).
+
+```bash
+curl https://api.relay.example.com/v1/endpoints \
+  -H "Authorization: Bearer $RELAY_API_KEY"
+```
+
+## Requests and responses
+
+- Request bodies are JSON. Send `Content-Type: application/json`.
+- Responses are JSON, with timestamps in ISO 8601 UTC, like `2026-12-01T14:32:08Z`.
+- IDs are strings with a prefix that tells you the object type: `evt_` for events, `ep_` for endpoints, `dlv_` for deliveries.
+
+## Pagination
+
+List requests return up to `limit` objects (default 20, maximum 100) and a cursor for the next page:
+
+```json
+{
+  "data": [{ "id": "evt_2Lq8hX4tVb", "type": "invoice.paid" }],
+  "has_more": true,
+  "next_cursor": "evt_2Lq8hX4tVb"
+}
+```
+
+Pass `next_cursor` as the `starting_after` query parameter to get the next page. When `has_more` is `false`, you've reached the end.
+
+## Idempotency
+
+`POST` requests accept an `Idempotency-Key` header. Retrying a request with the same key within 24 hours returns the original response instead of performing the action again. Use one for every request that creates something.
+
+## Errors
+
+Errors use standard HTTP status codes and a JSON body:
+
+```json
+{
+  "error": {
+    "type": "invalid_request",
+    "code": "parameter_invalid",
+    "message": "url must use https:// in live mode.",
+    "param": "url"
+  }
+}
+```
+
+| Status | `type` | When |
+| --- | --- | --- |
+| `400` | `invalid_request` | A parameter is missing or invalid. `param` names it. |
+| `401` | `authentication_error` | The API key is missing, invalid or revoked. |
+| `403` | `permission_error` | The key is valid but [restricted](/docs/authentication/#restricted-keys) from this action. |
+| `404` | `not_found` | The object doesn't exist in this environment. |
+| `409` | `conflict` | An idempotency key was reused with different parameters. |
+| `429` | `rate_limited` | Too many requests. Wait for `Retry-After` seconds. See [Rate limits](/docs/rate-limits/). |
+| `500` | `api_error` | Something went wrong on our side. Safe to retry with the same idempotency key. |
+
+<Callout type="note" title="Versioning">
+
+Breaking changes only ship in a new major version with a new base path, like `/v2`. New fields and new event types can be added at any time, so ignore fields you don't recognize.
+
+</Callout>

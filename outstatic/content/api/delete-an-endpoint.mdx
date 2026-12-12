@@ -1,0 +1,73 @@
+---
+title: "Delete an endpoint"
+status: "published"
+description: "Permanently delete an endpoint. Pending deliveries to it are cancelled; its delivery history stays in the logs."
+group: "endpoints"
+method: "DELETE"
+endpoint: "/v1/endpoints/{endpoint_id}"
+order: 2
+publishedAt: "2026-10-01T11:30:00.000Z"
+author:
+  name: "Sam Okafor"
+  picture: "/images/avatar-sam-okafor.svg"
+slug: "delete-an-endpoint"
+---
+
+import { Callout, Tab, Tabs } from '@/components/mdx';
+
+## Path parameters
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `endpoint_id` | string | The ID of the endpoint to delete, like `ep_5Tn2qR8vYx`. |
+
+## Request
+
+<Tabs label="Request example" syncKey="language">
+<Tab label="curl">
+
+```bash
+curl -X DELETE https://api.relay.example.com/v1/endpoints/ep_5Tn2qR8vYx \
+  -H "Authorization: Bearer $RELAY_API_KEY"
+```
+
+</Tab>
+<Tab label="Node.js">
+
+```js
+await relay.endpoints.delete('ep_5Tn2qR8vYx');
+```
+
+</Tab>
+<Tab label="Python">
+
+```python
+relay.endpoints.delete("ep_5Tn2qR8vYx")
+```
+
+</Tab>
+</Tabs>
+
+## Response
+
+```json title="200 OK"
+{
+  "id": "ep_5Tn2qR8vYx",
+  "deleted": true,
+  "cancelled_deliveries": 3
+}
+```
+
+`cancelled_deliveries` counts the deliveries that were still waiting for an attempt.
+
+<Callout type="tip" title="Pausing is reversible">
+
+If you only need to stop traffic for a while, update the endpoint's `status` to `paused` instead. Paused endpoints keep their queue and signing secret.
+
+</Callout>
+
+## Errors
+
+| Status | Code | Reason |
+| --- | --- | --- |
+| `404` | `resource_missing` | No endpoint with this ID in the current environment. |

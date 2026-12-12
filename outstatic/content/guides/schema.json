@@ -1,0 +1,85 @@
+{
+  "title": "guides",
+  "type": "object",
+  "properties": {
+    "description": {
+      "title": "Description",
+      "description": "One or two sentences shown on the guide card, under the title and in search results.",
+      "required": true,
+      "fieldType": "Text",
+      "dataType": "string"
+    },
+    "difficulty": {
+      "title": "Difficulty",
+      "description": "Shown as a badge on the guide card and page.",
+      "required": true,
+      "fieldType": "Select",
+      "dataType": "string",
+      "values": [
+        {
+          "value": "beginner",
+          "label": "Beginner"
+        },
+        {
+          "value": "intermediate",
+          "label": "Intermediate"
+        },
+        {
+          "value": "advanced",
+          "label": "Advanced"
+        }
+      ]
+    },
+    "tags": {
+      "title": "Tags",
+      "description": "Topics this guide covers.",
+      "required": false,
+      "fieldType": "Tags",
+      "dataType": "array",
+      "values": [
+        {
+          "value": "getting-started",
+          "label": "Getting started"
+        },
+        {
+          "value": "local-development",
+          "label": "Local development"
+        },
+        {
+          "value": "security",
+          "label": "Security"
+        },
+        {
+          "value": "reliability",
+          "label": "Reliability"
+        },
+        {
+          "value": "filtering",
+          "label": "Filtering"
+        },
+        {
+          "value": "nodejs",
+          "label": "Node.js"
+        },
+        {
+          "value": "python",
+          "label": "Python"
+        }
+      ]
+    },
+    "seoTitle": {
+      "title": "SEO Title",
+      "description": "Optional title for search engines and social cards. Falls back to the guide title.",
+      "required": false,
+      "fieldType": "Text",
+      "dataType": "string"
+    },
+    "updatedAt": {
+      "title": "Last updated",
+      "description": "Optional. Shown as the guide's last updated date. Falls back to the published date.",
+      "required": false,
+      "fieldType": "Date",
+      "dataType": "date"
+    }
+  }
+}

@@ -1,0 +1,68 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import FormattedDate from '@/components/FormattedDate.astro';
+import { components } from '@/components/mdx';
+import { GUIDE_LEVELS } from '@/config';
+import DocsLayout from '@/layouts/DocsLayout.astro';
+import { badgeVariant, editUrl, getGuideGroups, lastUpdated, optionLabel, seoTitle, type Guide } from '@/lib/content';
+import { entryJsonLd } from '@/lib/seo';
+
+export const getStaticPaths = (async () => {
+  const groups = await getGuideGroups();
+  return groups.flatMap((group) => group.items.map((guide) => ({ params: { slug: guide.id }, props: { guide } })));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  guide: Guide;
+}
+
+const { guide } = Astro.props;
+const { Content, headings } = await render(guide);
+const updated = lastUpdated(guide);
+const level = guide.data.difficulty;
+const author = guide.data.author;
+---
+
+<DocsLayout
+  area="guides"
+  title={seoTitle(guide)}
+  description={guide.data.description || undefined}
+  type="article"
+  publishedTime={guide.data.publishedAt}
+  modifiedTime={updated}
+  jsonLd={entryJsonLd(guide, Astro.site)}
+  heading={guide.data.title}
+  lead={guide.data.description}
+  breadcrumbs={[{ label: optionLabel(GUIDE_LEVELS, level) }, { label: guide.data.title }]}
+  headings={headings}
+  updated={updated}
+  editUrl={editUrl(guide)}
+  searchable
+>
+  <div slot="meta" class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3 text-sm text-muted" data-pagefind-ignore>
+    <span class={`badge badge--${badgeVariant(level)}`}>{optionLabel(GUIDE_LEVELS, level)}</span>
+    {
+      author && (
+        <span class="inline-flex items-center gap-2">
+          {author.picture && <img src={author.picture} alt="" width="24" height="24" class="size-6 rounded-full ring-1 ring-border" />}
+          {author.name}
+        </span>
+      )
+    }
+    <FormattedDate date={guide.data.publishedAt} />
+    {
+      guide.data.tags.length > 0 && (
+        <ul class="flex flex-wrap gap-1.5" aria-label="Tags">
+          {guide.data.tags.map((tag) => (
+            <li class="badge">{tag.label}</li>
+          ))}
+        </ul>
+      )
+    }
+  </div>
+
+  <div class="prose">
+    <Content components={components} />
+  </div>
+</DocsLayout>

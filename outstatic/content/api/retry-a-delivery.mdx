@@ -1,0 +1,89 @@
+---
+title: "Retry a delivery"
+status: "published"
+description: "Send a failed delivery again right away, without waiting for the next scheduled attempt. Works for up to 30 days after the event."
+group: "deliveries"
+method: "POST"
+endpoint: "/v1/deliveries/{delivery_id}/retry"
+order: 1
+publishedAt: "2026-10-01T12:00:00.000Z"
+updatedAt: "2026-12-02T10:00:00.000Z"
+author:
+  name: "Sam Okafor"
+  picture: "/images/avatar-sam-okafor.svg"
+slug: "retry-a-delivery"
+---
+
+import { Callout, Tab, Tabs } from '@/components/mdx';
+
+Makes a new attempt for a delivery, immediately. Use it after fixing a receiver, instead of waiting for the [retry schedule](/docs/deliveries-and-retries/#retry-schedule).
+
+## Path parameters
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `delivery_id` | string | The delivery to retry, like `dlv_9Rk3mN7cWp`. Receivers see it in the `Relay-Delivery-Id` header. |
+
+## Request
+
+<Tabs label="Request example" syncKey="language">
+<Tab label="curl">
+
+```bash
+curl -X POST https://api.relay.example.com/v1/deliveries/dlv_9Rk3mN7cWp/retry \
+  -H "Authorization: Bearer $RELAY_API_KEY"
+```
+
+</Tab>
+<Tab label="Node.js">
+
+```js
+const delivery = await relay.deliveries.retry('dlv_9Rk3mN7cWp');
+```
+
+</Tab>
+<Tab label="Python">
+
+```python
+delivery = relay.deliveries.retry("dlv_9Rk3mN7cWp")
+```
+
+</Tab>
+</Tabs>
+
+## Response
+
+Returns `202 Accepted` with the delivery. The new attempt runs in the background; check `status` again, or watch the endpoint's logs.
+
+```json title="202 Accepted"
+{
+  "id": "dlv_9Rk3mN7cWp",
+  "event_id": "evt_2Lq7fW1sTa",
+  "endpoint_id": "ep_5Tn2qR8vYx",
+  "status": "pending",
+  "attempts": 8,
+  "last_attempt": {
+    "at": "2026-12-04T13:06:10Z",
+    "response_status": 503,
+    "duration_ms": 412
+  },
+  "next_attempt_at": "2026-12-04T15:20:00Z"
+}
+```
+
+A manual retry doesn't reset the schedule. If it fails and the delivery had attempts left, those still run as planned.
+
+<Callout type="note" title="Retrying many deliveries">
+
+To retry every failed delivery for an endpoint at once, use **Deliveries → Failed → Retry all** in the dashboard. It was added in [Relay 1.8](/changelog/bulk-retries/).
+
+</Callout>
+
+## Errors
+
+| Status | Code | Reason |
+| --- | --- | --- |
+| `404` | `resource_missing` | No delivery with this ID in the current environment. |
+| `409` | `delivery_succeeded` | The delivery already succeeded. |
+| `409` | `endpoint_disabled` | The endpoint is disabled or deleted. Re-enable it first. |
+| `410` | `event_expired` | The event is past its retention period. |

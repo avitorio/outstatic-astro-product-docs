@@ -1,0 +1,14 @@
+---
+/**
+ * A small inline label.
+ *
+ * <Badge variant="accent">New</Badge>
+ */
+interface Props {
+  variant?: 'neutral' | 'accent' | 'success' | 'info' | 'warning' | 'danger';
+}
+
+const { variant = 'neutral' } = Astro.props;
+---
+
+<span class={`badge badge--${variant}`}><slot /></span>

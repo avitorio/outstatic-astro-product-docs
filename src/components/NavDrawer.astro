@@ -1,0 +1,94 @@
+---
+/**
+ * Mobile navigation: a native modal <dialog> that slides in from the left, with the main
+ * links and, on docs pages, the sidebar. Opened by the menu button in the header.
+ * The browser handles focus trapping, Escape and restoring focus on close.
+ */
+import Icon from '@/components/Icon.astro';
+import Sidebar from '@/components/Sidebar.astro';
+import { NAV_LINKS, SITE, SOCIAL_LINKS } from '@/config';
+import type { SidebarGroup } from '@/lib/content';
+
+interface Props {
+  sidebar?: SidebarGroup[];
+  area?: { href: string; label: string };
+}
+
+const { sidebar, area } = Astro.props;
+const path = Astro.url.pathname;
+---
+
+<dialog id="nav-drawer" class="nav-drawer" aria-label="Site navigation" data-nav-drawer>
+  <div class="flex h-16 items-center justify-between border-b border-border px-4">
+    <a href="/" class="font-semibold tracking-tight text-fg">{SITE.name} {SITE.logoBadge}</a>
+    <button type="button" class="-mr-2 rounded-md p-2 text-muted hover:bg-surface hover:text-fg" data-drawer-close>
+      <Icon name="close" label="Close navigation" />
+    </button>
+  </div>
+
+  <div class="h-[calc(100dvh-4rem)] overflow-y-auto px-4 py-5">
+    <nav aria-label="Main">
+      <ul class="space-y-0.5">
+        {
+          NAV_LINKS.map(({ href, label }) => (
+            <li>
+              <a
+                href={href}
+                class="block rounded-md px-2 py-2 text-[0.9375rem] font-medium text-fg-soft hover:bg-surface hover:text-fg aria-[current=page]:text-accent"
+                aria-current={path.startsWith(href) ? 'page' : undefined}
+              >
+                {label}
+              </a>
+            </li>
+          ))
+        }
+        {
+          SOCIAL_LINKS.map(({ href, label }) => (
+            <li>
+              <a href={href} class="block rounded-md px-2 py-2 text-[0.9375rem] font-medium text-fg-soft hover:bg-surface hover:text-fg" rel="noopener">
+                {label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    {
+      sidebar && area && (
+        <div class="mt-5 border-t border-border pt-5">
+          <Sidebar groups={sidebar} area={area} idPrefix="drawer" />
+        </div>
+      )
+    }
+  </div>
+</dialog>
+
+<script>
+  const drawer = document.querySelector<HTMLDialogElement>('[data-nav-drawer]');
+  const openButton = document.querySelector<HTMLButtonElement>('[data-drawer-open]');
+
+  if (drawer && openButton) {
+    const setExpanded = (open: boolean) => openButton.setAttribute('aria-expanded', String(open));
+    setExpanded(false);
+
+    openButton.addEventListener('click', () => {
+      drawer.showModal();
+      setExpanded(true);
+      // Bring the current page into view in a long sidebar.
+      drawer.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'center' });
+    });
+    drawer.addEventListener('close', () => setExpanded(false));
+    drawer.querySelector('[data-drawer-close]')?.addEventListener('click', () => drawer.close());
+
+    // Close on a backdrop click and after following a link (including same-page anchors).
+    drawer.addEventListener('click', (event) => {
+      if (event.target === drawer || (event.target as HTMLElement).closest('a')) drawer.close();
+    });
+
+    // The drawer is only for small screens: close it when the desktop layout kicks in.
+    matchMedia('(min-width: 64rem)').addEventListener('change', (event) => {
+      if (event.matches && drawer.open) drawer.close();
+    });
+  }
+</script>

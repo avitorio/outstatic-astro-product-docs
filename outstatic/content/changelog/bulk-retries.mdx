@@ -1,0 +1,36 @@
+---
+title: "Bulk retries for failed deliveries"
+status: "published"
+description: "Retry every failed delivery for an endpoint in one go, from the dashboard or the API, after the receiver is fixed."
+version: "1.8.0"
+publishedAt: "2026-12-02T14:00:00.000Z"
+tags:
+  - label: "New"
+    value: "new"
+  - label: "Improved"
+    value: "improved"
+  - label: "Fixed"
+    value: "fixed"
+author:
+  name: "Riley Chen"
+  picture: "/images/avatar-riley-chen.svg"
+slug: "bulk-retries"
+---
+
+import { ApiEndpoint } from '@/components/mdx';
+
+## New
+
+- **Retry all failed deliveries** for an endpoint from **Deliveries → Failed → Retry all**. Relay sends them oldest first, at the endpoint's normal concurrency, so a receiver that just recovered isn't flooded.
+- The same in the API, with optional `created_after` and `created_before` timestamps. It returns how many deliveries were queued:
+
+<ApiEndpoint method="POST" path="/v1/endpoints/{endpoint_id}/retry-failed" />
+
+## Improved
+
+- Manual retries show who triggered them in the delivery log.
+- The Node.js and Python SDKs retry `5xx` responses from the API with jitter, not only `429`.
+
+## Fixed
+
+- A delivery retried manually while a scheduled attempt was in flight could be sent twice in a row.

@@ -1,0 +1,84 @@
+---
+title: "List events"
+status: "published"
+description: "List events in the current environment, newest first, with optional filters by type and creation date."
+group: "events"
+method: "GET"
+endpoint: "/v1/events"
+order: 2
+publishedAt: "2026-10-01T10:30:00.000Z"
+author:
+  name: "Sam Okafor"
+  picture: "/images/avatar-sam-okafor.svg"
+slug: "list-events"
+---
+
+import { Tab, Tabs } from '@/components/mdx';
+
+Returns events newest first. Events are kept for 30 days in live mode and 7 days in test mode.
+
+## Query parameters
+
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| `type` | string | No | Only events of this type. Accepts a wildcard pattern like `invoice.*`. |
+| `created_after` | timestamp | No | Only events created after this time (ISO 8601). |
+| `created_before` | timestamp | No | Only events created before this time (ISO 8601). |
+| `limit` | integer | No | Between 1 and 100. Default 20. |
+| `starting_after` | string | No | A cursor from a previous response's `next_cursor`. See [Pagination](/api/overview/#pagination). |
+
+## Request
+
+<Tabs label="Request example" syncKey="language">
+<Tab label="curl">
+
+```bash
+curl -G https://api.relay.example.com/v1/events \
+  -H "Authorization: Bearer $RELAY_API_KEY" \
+  -d type=invoice.paid \
+  -d limit=2
+```
+
+</Tab>
+<Tab label="Node.js">
+
+```js
+const page = await relay.events.list({ type: 'invoice.paid', limit: 2 });
+```
+
+</Tab>
+<Tab label="Python">
+
+```python
+page = relay.events.list(type="invoice.paid", limit=2)
+```
+
+</Tab>
+</Tabs>
+
+## Response
+
+```json title="200 OK"
+{
+  "data": [
+    {
+      "id": "evt_2Lq8hX4tVb",
+      "type": "invoice.paid",
+      "payload": { "invoice_id": "inv_1042", "amount": 4900, "currency": "usd" },
+      "metadata": {},
+      "created_at": "2026-12-01T14:32:08Z",
+      "deliveries": { "total": 2, "succeeded": 2, "failed": 0, "pending": 0 }
+    },
+    {
+      "id": "evt_2Lq7fW1sTa",
+      "type": "invoice.paid",
+      "payload": { "invoice_id": "inv_1041", "amount": 1900, "currency": "usd" },
+      "metadata": {},
+      "created_at": "2026-12-01T13:05:44Z",
+      "deliveries": { "total": 2, "succeeded": 1, "failed": 1, "pending": 0 }
+    }
+  ],
+  "has_more": true,
+  "next_cursor": "evt_2Lq7fW1sTa"
+}
+```

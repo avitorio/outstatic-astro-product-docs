@@ -1,0 +1,152 @@
+---
+title: "Quickstart"
+status: "published"
+description: "Create an API key, register an endpoint and send your first event. You'll see the delivery arrive in a few minutes."
+section: "getting-started"
+order: 2
+publishedAt: "2026-10-01T09:30:00.000Z"
+updatedAt: "2026-11-11T15:00:00.000Z"
+author:
+  name: "Riley Chen"
+  picture: "/images/avatar-riley-chen.svg"
+slug: "quickstart"
+---
+
+import { Callout, Step, Steps, Tab, Tabs } from '@/components/mdx';
+
+This guide uses **test mode**, so nothing you do here reaches real customers. You need an Acme Relay account and a terminal with `curl`, or Node.js 20+ or Python 3.10+ if you prefer an SDK.
+
+<Steps>
+<Step title="Create a test API key">
+
+In the dashboard, open **Settings → API keys** and click **Create key**. Choose **Test** and copy the key. Test keys start with `rly_test_`.
+
+Store it in an environment variable so it never ends up in your code:
+
+```bash
+export RELAY_API_KEY="rly_test_..."
+```
+
+</Step>
+<Step title="Get a URL to receive webhooks">
+
+Relay needs a public HTTPS URL. For this quickstart, the [Relay CLI](/docs/cli/) gives you one that forwards to your machine:
+
+```bash
+relay listen --forward-to http://localhost:3000/webhooks
+```
+
+The CLI prints a URL like `https://fwd.relay.example.com/u/7Hk2pQ`. Keep it running in its own terminal.
+
+</Step>
+<Step title="Create an endpoint">
+
+Register that URL as an endpoint subscribed to `invoice.paid` events:
+
+<Tabs label="Create an endpoint" syncKey="language">
+<Tab label="curl">
+
+```bash
+curl https://api.relay.example.com/v1/endpoints \
+  -H "Authorization: Bearer $RELAY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "url": "https://fwd.relay.example.com/u/7Hk2pQ",
+    "event_types": ["invoice.paid"]
+  }'
+```
+
+</Tab>
+<Tab label="Node.js">
+
+```js title="create-endpoint.mjs"
+import { Relay } from '@acme-relay/node';
+
+const relay = new Relay(process.env.RELAY_API_KEY);
+
+const endpoint = await relay.endpoints.create({
+  url: 'https://fwd.relay.example.com/u/7Hk2pQ',
+  event_types: ['invoice.paid'],
+});
+console.log(endpoint.id, endpoint.signing_secret);
+```
+
+</Tab>
+<Tab label="Python">
+
+```python title="create_endpoint.py"
+import os
+from acme_relay import Relay
+
+relay = Relay(os.environ["RELAY_API_KEY"])
+
+endpoint = relay.endpoints.create(
+    url="https://fwd.relay.example.com/u/7Hk2pQ",
+    event_types=["invoice.paid"],
+)
+print(endpoint.id, endpoint.signing_secret)
+```
+
+</Tab>
+</Tabs>
+
+The response includes the endpoint's `signing_secret`. You'll use it to [verify signatures](/docs/webhook-signatures/).
+
+</Step>
+<Step title="Send an event">
+
+<Tabs label="Send an event" syncKey="language">
+<Tab label="curl">
+
+```bash
+curl https://api.relay.example.com/v1/events \
+  -H "Authorization: Bearer $RELAY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "type": "invoice.paid",
+    "payload": { "invoice_id": "inv_1042", "amount": 4900, "currency": "usd" }
+  }'
+```
+
+</Tab>
+<Tab label="Node.js">
+
+```js
+await relay.events.send({
+  type: 'invoice.paid',
+  payload: { invoice_id: 'inv_1042', amount: 4900, currency: 'usd' },
+});
+```
+
+</Tab>
+<Tab label="Python">
+
+```python
+relay.events.send(
+    type="invoice.paid",
+    payload={"invoice_id": "inv_1042", "amount": 4900, "currency": "usd"},
+)
+```
+
+</Tab>
+</Tabs>
+
+</Step>
+<Step title="Watch it arrive">
+
+The terminal running `relay listen` shows the delivery and your local server's response. In the dashboard, **Deliveries** shows the same attempt with its full request and response.
+
+</Step>
+</Steps>
+
+<Callout type="tip" title="Seeing a 404 or 502?">
+
+The CLI forwards to `http://localhost:3000/webhooks`. If nothing is listening there yet, the attempt fails and Relay schedules a retry. Start your server, then retry the delivery from the dashboard or with [`POST /v1/deliveries/{delivery_id}/retry`](/api/retry-a-delivery/).
+
+</Callout>
+
+## Next steps
+
+- Learn how [deliveries and retries](/docs/deliveries-and-retries/) work.
+- [Verify signatures](/docs/webhook-signatures/) before trusting a request.
+- Switch to [live mode](/docs/environments/) when you're ready.

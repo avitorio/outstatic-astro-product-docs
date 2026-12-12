@@ -1,0 +1,100 @@
+---
+title: "Server SDKs"
+status: "published"
+description: "Official SDKs for Node.js and Python wrap the REST API with typed methods, automatic retries and signature verification."
+section: "integrations"
+order: 1
+publishedAt: "2026-10-06T09:00:00.000Z"
+updatedAt: "2026-12-02T10:00:00.000Z"
+author:
+  name: "Sam Okafor"
+  picture: "/images/avatar-sam-okafor.svg"
+slug: "sdks"
+---
+
+import { Tab, Tabs } from '@/components/mdx';
+
+The SDKs are thin wrappers around the [REST API](/api/). Anything you can do with an SDK, you can also do with plain HTTP requests.
+
+## Install
+
+<Tabs label="Install an SDK" syncKey="language">
+<Tab label="Node.js">
+
+Requires Node.js 20 or newer.
+
+```bash
+npm install @acme-relay/node
+```
+
+</Tab>
+<Tab label="Python">
+
+Requires Python 3.10 or newer.
+
+```bash
+pip install acme-relay
+```
+
+</Tab>
+</Tabs>
+
+## Create a client
+
+<Tabs label="Create a client" syncKey="language">
+<Tab label="Node.js">
+
+```js
+import { Relay } from '@acme-relay/node';
+
+const relay = new Relay(process.env.RELAY_API_KEY, {
+  timeout: 10_000,
+  maxRetries: 3,
+});
+```
+
+</Tab>
+<Tab label="Python">
+
+```python
+import os
+from acme_relay import Relay
+
+relay = Relay(os.environ["RELAY_API_KEY"], timeout=10.0, max_retries=3)
+```
+
+</Tab>
+</Tabs>
+
+## Options
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `timeout` | `10000` ms (`10.0` s in Python) | How long to wait for a response before giving up. |
+| `maxRetries` (`max_retries`) | `3` | Retries for network errors, `429` and `5xx` responses, with exponential backoff. |
+| `baseUrl` (`base_url`) | `https://api.relay.example.com/v1` | Override for proxies or testing. |
+
+## Errors
+
+API errors become exceptions with the HTTP status and the error object from the response:
+
+```js
+try {
+  await relay.endpoints.retrieve('ep_doesnotexist');
+} catch (error) {
+  console.log(error.status); // 404
+  console.log(error.code); // "resource_missing"
+}
+```
+
+See [Errors](/api/overview/#errors) for every error code.
+
+## Pagination
+
+List methods return an async iterator that fetches pages as you go:
+
+```js
+for await (const event of relay.events.list({ type: 'invoice.paid' })) {
+  console.log(event.id);
+}
+```

@@ -1,0 +1,55 @@
+---
+title: "Endpoints"
+status: "published"
+description: "An endpoint is an HTTPS URL that receives webhooks. Each one subscribes to event types, has its own signing secret and can be paused or disabled."
+section: "concepts"
+order: 2
+publishedAt: "2026-10-02T10:00:00.000Z"
+updatedAt: "2026-11-11T15:00:00.000Z"
+author:
+  name: "Sam Okafor"
+  picture: "/images/avatar-sam-okafor.svg"
+slug: "endpoints"
+---
+
+import { Badge, Callout } from '@/components/mdx';
+
+An **endpoint** is a URL that receives webhooks. In most products, your customers create endpoints for their own systems, and you create them through the API on their behalf.
+
+## Requirements
+
+- The URL must use `https://` in live mode. Test mode also accepts `http://`, which is handy with the [Relay CLI](/docs/cli/).
+- It must be reachable from the public internet. Private IP ranges and `localhost` are rejected.
+- It must respond within **15 seconds**. Do slow work in a background job and respond right away.
+
+## Subscribing to event types
+
+Each endpoint has a list of `event_types`. An event is delivered to an endpoint when its type matches one of them:
+
+| Pattern | Matches |
+| --- | --- |
+| `invoice.paid` | Exactly `invoice.paid`. |
+| `invoice.*` | Every event type that starts with `invoice.`. |
+| `*` | Every event. Useful for logging and debugging, rarely for production. |
+
+Since Relay 1.4, endpoints can also filter on payload fields. See the guide [Route events to different services with filters](/guides/route-events-with-filters/).
+
+## Status
+
+| Status | Meaning |
+| --- | --- |
+| <Badge variant="success">enabled</Badge> | Receives deliveries. |
+| <Badge variant="warning">paused</Badge> | Deliveries are queued but not sent. Resuming sends the queue in order of creation. Queued deliveries expire after 3 days. |
+| <Badge variant="danger">disabled</Badge> | Receives nothing. Relay disables an endpoint after 5 days of consecutive failures and emails your account owners. |
+
+Pause an endpoint during planned maintenance on the receiving side, so retries don't pile up.
+
+<Callout type="tip">
+
+Re-enabling a disabled endpoint doesn't resend what it missed. Use **Deliveries → Failed → Retry all** in the dashboard, or [bulk retries](/changelog/bulk-retries/) in the API, after the receiver is fixed.
+
+</Callout>
+
+## Signing secrets
+
+Each endpoint has its own signing secret, returned once when you create the endpoint and visible again in the dashboard. Receivers use it to [verify signatures](/docs/webhook-signatures/). You can rotate it at any time; the old secret keeps working for 24 hours so receivers can switch without dropping requests.

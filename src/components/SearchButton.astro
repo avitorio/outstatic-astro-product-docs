@@ -1,0 +1,49 @@
+---
+/**
+ * Opens the search dialog (src/components/SearchDialog.astro). Hidden without JavaScript.
+ * The shortcut hint is switched to ⌘K on Apple devices by the dialog script.
+ */
+import Icon from '@/components/Icon.astro';
+
+interface Props {
+  variant?: 'header' | 'hero';
+}
+
+const { variant = 'header' } = Astro.props;
+---
+
+{
+  variant === 'header' ? (
+    <button
+      type="button"
+      class="group flex items-center gap-2 rounded-md p-2 text-sm text-muted transition-colors hover:bg-surface hover:text-fg sm:w-56 sm:border sm:border-border sm:bg-surface sm:px-3 sm:py-1.5 sm:hover:border-border-strong"
+      aria-haspopup="dialog"
+      aria-controls="search-dialog"
+      aria-keyshortcuts="Control+K Meta+K"
+      data-search-open
+      data-js-only
+    >
+      <Icon name="search" size={18} />
+      <span class="sr-only sm:not-sr-only">Search docs…</span>
+      <kbd class="ml-auto hidden rounded border border-border bg-bg px-1.5 font-sans text-[0.6875rem] font-medium sm:inline" data-search-shortcut aria-hidden="true">
+        Ctrl K
+      </kbd>
+    </button>
+  ) : (
+    <button
+      type="button"
+      class="flex w-full max-w-xl items-center gap-3 rounded-xl border border-border-strong bg-bg px-4 py-3 text-left text-muted shadow-sm transition-colors hover:border-accent hover:text-fg"
+      aria-haspopup="dialog"
+      aria-controls="search-dialog"
+      aria-keyshortcuts="Control+K Meta+K"
+      data-search-open
+      data-js-only
+    >
+      <Icon name="search" />
+      <span>Search the docs, guides and API reference…</span>
+      <kbd class="ml-auto hidden rounded border border-border bg-surface px-1.5 font-sans text-xs font-medium sm:inline" data-search-shortcut aria-hidden="true">
+        Ctrl K
+      </kbd>
+    </button>
+  )
+}

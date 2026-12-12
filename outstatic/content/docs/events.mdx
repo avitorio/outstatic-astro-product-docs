@@ -1,0 +1,82 @@
+---
+title: "Events and event types"
+status: "published"
+description: "An event is something that happened in your application. Learn how to name event types, what goes in a payload and how Relay keeps events from being sent twice."
+section: "concepts"
+order: 1
+publishedAt: "2026-10-02T09:00:00.000Z"
+author:
+  name: "Sam Okafor"
+  picture: "/images/avatar-sam-okafor.svg"
+slug: "events"
+---
+
+import { Callout } from '@/components/mdx';
+
+An **event** is a record that something happened in your application: an invoice was paid, a user signed up, a build finished. You send events to Relay, and Relay delivers them to the endpoints that subscribed to them.
+
+## The event object
+
+```json title="Event"
+{
+  "id": "evt_2Lq8hX4tVb",
+  "type": "invoice.paid",
+  "payload": {
+    "invoice_id": "inv_1042",
+    "amount": 4900,
+    "currency": "usd"
+  },
+  "created_at": "2026-12-01T14:32:08Z",
+  "deliveries": {
+    "total": 3,
+    "succeeded": 3,
+    "failed": 0,
+    "pending": 0
+  }
+}
+```
+
+| Field | Description |
+| --- | --- |
+| `id` | Unique ID assigned by Relay. Receivers see it in the `Relay-Event-Id` header. |
+| `type` | The event type. Decides which endpoints receive the event. |
+| `payload` | Any JSON object, up to 256 KB. Delivered as the request body. |
+| `created_at` | When Relay accepted the event (ISO 8601, UTC). |
+| `deliveries` | Counts of deliveries by status. Updated as attempts complete. |
+
+## Naming event types
+
+Use `resource.action`, in lowercase, with the action in the past tense:
+
+- `invoice.paid`, `invoice.voided`
+- `user.created`, `user.deleted`
+- `build.succeeded`, `build.failed`
+
+You don't need to register event types before using them: an event type exists as soon as you send an event with it. Registering them in **Settings → Event types** is still worth it, because it adds a description and an example payload that your customers see when they choose what to subscribe to.
+
+## Payloads
+
+The payload is delivered exactly as you sent it. Two habits make payloads easier to work with:
+
+- **Include IDs, not just values.** Receivers often need to fetch the latest state from your API anyway, and an ID lets them do that.
+- **Keep payloads stable.** Adding fields is safe. Renaming or removing fields breaks receivers, so treat that as a new event type, like `invoice.paid.v2`.
+
+## Sending an event exactly once
+
+Network errors happen. If your request to send an event times out, you can't know whether Relay received it. Send an `Idempotency-Key` header and retry with the same key: Relay returns the original event instead of creating a second one.
+
+```bash
+curl https://api.relay.example.com/v1/events \
+  -H "Authorization: Bearer $RELAY_API_KEY" \
+  -H "Idempotency-Key: invoice-1042-paid" \
+  -H "Content-Type: application/json" \
+  -d '{ "type": "invoice.paid", "payload": { "invoice_id": "inv_1042" } }'
+```
+
+Keys are kept for 24 hours. A good key is derived from your own data, like the invoice ID plus the action.
+
+<Callout type="note">
+
+Idempotency keys protect the request from your application to Relay. Deliveries from Relay to endpoints are **at least once**: an endpoint can still see the same event twice. See [Deliveries and retries](/docs/deliveries-and-retries/).
+
+</Callout>

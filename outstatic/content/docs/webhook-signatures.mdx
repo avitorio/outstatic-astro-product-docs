@@ -1,0 +1,99 @@
+---
+title: "Verifying signatures"
+seoTitle: "Verify Acme Relay webhook signatures (HMAC-SHA256)"
+status: "published"
+description: "Every webhook carries a Relay-Signature header. Check it with the endpoint's signing secret before you trust the request."
+section: "concepts"
+order: 4
+publishedAt: "2026-10-03T09:00:00.000Z"
+updatedAt: "2026-10-14T12:00:00.000Z"
+author:
+  name: "Sam Okafor"
+  picture: "/images/avatar-sam-okafor.svg"
+slug: "webhook-signatures"
+---
+
+import { Callout, Tab, Tabs } from '@/components/mdx';
+
+Anyone who knows an endpoint's URL can send it a request. The `Relay-Signature` header proves that a request came from Relay and that its body wasn't changed on the way.
+
+## The signature header
+
+```text
+Relay-Signature: t=1764599528,v1=6f1c0d2a…,v1=91be44f7…
+```
+
+- `t` is the Unix timestamp when Relay signed the request.
+- `v1` is a hex-encoded HMAC-SHA256 signature. During a [secret rotation](/docs/endpoints/#signing-secrets) there are two, one per active secret. A request is valid if **any** of them matches.
+
+## How to verify
+
+1. Read the raw request body as bytes, **before** any JSON parsing. Re-serialized JSON won't match.
+2. Build the signed content: the timestamp, a period, then the raw body: `{t}.{body}`.
+3. Compute HMAC-SHA256 of that content with the endpoint's signing secret, and hex-encode it.
+4. Compare it with each `v1` value using a constant-time comparison.
+5. Reject the request if `t` is more than 5 minutes away from your server's clock. This stops replayed requests.
+
+The SDKs do all of this in one call:
+
+<Tabs label="Verify a signature" syncKey="language">
+<Tab label="Node.js">
+
+```js
+import { verifySignature } from '@acme-relay/node';
+
+// rawBody must be the exact bytes Relay sent (a Buffer or string).
+const event = verifySignature(rawBody, request.headers['relay-signature'], process.env.RELAY_SIGNING_SECRET);
+```
+
+</Tab>
+<Tab label="Python">
+
+```python
+from acme_relay import verify_signature
+
+# raw_body must be the exact bytes Relay sent.
+event = verify_signature(raw_body, headers["Relay-Signature"], os.environ["RELAY_SIGNING_SECRET"])
+```
+
+</Tab>
+</Tabs>
+
+`verifySignature` returns the parsed event and throws (raises, in Python) if the signature or timestamp is invalid.
+
+## Without an SDK
+
+The algorithm is short enough to write yourself. In Node.js, with only built-in modules:
+
+```js title="verify.js"
+import { createHmac, timingSafeEqual } from 'node:crypto';
+
+const TOLERANCE_SECONDS = 5 * 60;
+
+export function verify(rawBody, header, secret) {
+  const parts = header.split(',').map((part) => part.split('='));
+  const timestamp = Number(parts.find(([key]) => key === 't')?.[1]);
+  const signatures = parts.filter(([key]) => key === 'v1').map(([, value]) => value);
+
+  if (!timestamp || Math.abs(Date.now() / 1000 - timestamp) > TOLERANCE_SECONDS) {
+    throw new Error('Timestamp outside the tolerance window');
+  }
+
+  const expected = createHmac('sha256', secret).update(`${timestamp}.${rawBody}`).digest();
+  const valid = signatures.some((signature) => {
+    const received = Buffer.from(signature, 'hex');
+    return received.length === expected.length && timingSafeEqual(received, expected);
+  });
+  if (!valid) throw new Error('No matching signature');
+
+  return JSON.parse(rawBody);
+}
+```
+
+<Callout type="danger" title="Don't skip verification in production">
+
+An unverified webhook handler lets anyone trigger your business logic. If verification fails, respond with `400` and don't process the request.
+
+</Callout>
+
+If verification keeps failing, see [Signature verification fails](/support/signature-verification-fails/).

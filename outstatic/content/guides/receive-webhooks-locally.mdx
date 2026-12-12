@@ -1,0 +1,99 @@
+---
+title: "Receive webhooks on your laptop with the Relay CLI"
+seoTitle: "Test webhooks locally with the Acme Relay CLI"
+status: "published"
+description: "Forward real deliveries to a server on localhost, trigger test events and replay failures while you build your handler."
+difficulty: "beginner"
+publishedAt: "2026-10-12T09:00:00.000Z"
+tags:
+  - label: "Getting started"
+    value: "getting-started"
+  - label: "Local development"
+    value: "local-development"
+author:
+  name: "Riley Chen"
+  picture: "/images/avatar-riley-chen.svg"
+slug: "receive-webhooks-locally"
+---
+
+import { Callout, Step, Steps } from '@/components/mdx';
+
+Webhook handlers are awkward to build: the sender needs a public URL, and your code runs on `localhost`. The [Relay CLI](/docs/cli/) bridges the two. In this guide you'll run a tiny server, forward deliveries to it and trigger events on demand.
+
+You need Node.js 20 or newer and a Relay account.
+
+<Steps>
+<Step title="Install the CLI and sign in">
+
+```bash
+npm install --global @acme-relay/cli
+relay login
+```
+
+</Step>
+<Step title="Start a local server">
+
+Save this as `server.mjs`. It logs every webhook and responds with `200`:
+
+```js title="server.mjs"
+import { createServer } from 'node:http';
+
+createServer(async (request, response) => {
+  if (request.method !== 'POST' || request.url !== '/webhooks') {
+    response.writeHead(404).end();
+    return;
+  }
+  let body = '';
+  for await (const chunk of request) body += chunk;
+
+  console.log(request.headers['relay-event-type'], JSON.parse(body));
+  response.writeHead(200).end();
+}).listen(3000, () => console.log('Listening on http://localhost:3000'));
+```
+
+```bash
+node server.mjs
+```
+
+</Step>
+<Step title="Forward deliveries">
+
+In a second terminal:
+
+```bash
+relay listen --forward-to http://localhost:3000/webhooks
+```
+
+</Step>
+<Step title="Trigger an event">
+
+In a third terminal:
+
+```bash
+relay trigger invoice.paid
+```
+
+Your server prints the event type and payload, and `relay listen` shows `200 OK`.
+
+</Step>
+</Steps>
+
+## Replaying a failure
+
+Change the server to respond with `500`, trigger another event and watch `relay listen` report the failure. Relay schedules a retry, just like in production. Fix the server, then retry the delivery right away instead of waiting:
+
+```bash
+relay logs --status failed --limit 1
+relay deliveries retry dlv_9Rk3mN7cWp
+```
+
+<Callout type="tip">
+
+Forwarded requests are signed like any other delivery. The forwarding endpoint has its own signing secret, printed when `relay listen` starts, so you can test [signature verification](/guides/verify-signatures-in-nodejs/) locally too.
+
+</Callout>
+
+## Next steps
+
+- [Verify webhook signatures in a Node.js server](/guides/verify-signatures-in-nodejs/)
+- [Deliveries and retries](/docs/deliveries-and-retries/)

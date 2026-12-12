@@ -1,0 +1,41 @@
+---
+title: "Signature verification fails"
+status: "published"
+description: "If every request fails verification, the cause is almost always a re-serialized body, the wrong secret or a clock that's out of sync."
+category: "troubleshooting"
+order: 2
+publishedAt: "2026-10-15T10:00:00.000Z"
+author:
+  name: "Sam Okafor"
+  picture: "/images/avatar-sam-okafor.svg"
+slug: "signature-verification-fails"
+---
+
+import { Callout } from '@/components/mdx';
+
+Check these in order. Most failures are the first one.
+
+## 1. The body was parsed before verification
+
+The signature covers the raw bytes of the request body. Many frameworks parse JSON automatically, and re-serializing it changes whitespace or key order. Read the raw body for the webhook route and verify it **before** parsing. See [Verify webhook signatures in a Node.js server](/guides/verify-signatures-in-nodejs/).
+
+## 2. The secret is wrong
+
+- Each endpoint has its **own** signing secret. Check you're using the secret of the endpoint that sent the request (the `Relay-Delivery-Id` header leads you to it in the dashboard).
+- Test and live endpoints have different secrets.
+- Signing secrets start with `rsec_`. An API key (`rly_…`) won't work.
+- After a rotation, the old secret stops working 24 hours later.
+
+## 3. The clock is off
+
+Requests are rejected when the `t` timestamp is more than 5 minutes from your server's time. Make sure the server syncs its clock with NTP.
+
+## 4. Something in between changes the request
+
+Proxies and API gateways sometimes decompress, re-encode or trim the body. Log the length of the body your code receives and compare it with the `Content-Length` header.
+
+<Callout type="tip" title="Compare with a known-good signature">
+
+In the dashboard, open the delivery and click **Copy as curl**. Replaying that command against your server with the same secret should verify. If it does, the problem is in your hosting setup, not your code.
+
+</Callout>

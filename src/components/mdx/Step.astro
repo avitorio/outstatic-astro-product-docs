@@ -1,0 +1,15 @@
+---
+/** One step inside <Steps>. The body accepts Markdown (leave a blank line after the opening tag). */
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<li class="step">
+  <p class="step__title">{title}</p>
+  <div class="step__body">
+    <slot />
+  </div>
+</li>

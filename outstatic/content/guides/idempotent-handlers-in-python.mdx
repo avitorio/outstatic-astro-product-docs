@@ -1,0 +1,83 @@
+---
+title: "Build idempotent webhook handlers in Python"
+status: "published"
+description: "Relay delivers at least once. Make your handler safe to run twice by recording event IDs and doing the work in one transaction."
+difficulty: "advanced"
+publishedAt: "2026-11-17T09:00:00.000Z"
+tags:
+  - label: "Reliability"
+    value: "reliability"
+  - label: "Python"
+    value: "python"
+author:
+  name: "Sam Okafor"
+  picture: "/images/avatar-sam-okafor.svg"
+slug: "idempotent-handlers-in-python"
+---
+
+import { Callout } from '@/components/mdx';
+
+Relay [delivers each event at least once](/docs/deliveries-and-retries/#duplicates-and-ordering). Most of the time that means exactly once, but a handler that times out after doing its work will see the same event again on the next attempt. If that handler sends an email or credits an account, the customer sees it twice.
+
+An **idempotent** handler produces the same result no matter how many times it runs for the same event.
+
+## Record what you've processed
+
+Store each event ID with a unique constraint:
+
+```sql title="schema.sql"
+CREATE TABLE processed_events (
+  event_id    TEXT PRIMARY KEY,
+  received_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+```
+
+## Claim the event and do the work in one transaction
+
+Insert the ID and apply the change in the same transaction. If the insert fails because the ID already exists, the event was handled before and the handler can stop:
+
+```python title="handler.py"
+import os
+
+import psycopg
+from acme_relay import verify_signature
+
+SIGNING_SECRET = os.environ["RELAY_SIGNING_SECRET"]
+
+def handle_webhook(raw_body: bytes, headers: dict, conn: psycopg.Connection) -> int:
+    event = verify_signature(raw_body, headers["Relay-Signature"], SIGNING_SECRET)
+
+    with conn.transaction():
+        claimed = conn.execute(
+            "INSERT INTO processed_events (event_id) VALUES (%s) "
+            "ON CONFLICT (event_id) DO NOTHING RETURNING event_id",
+            (event["id"],),
+        ).fetchone()
+
+        if claimed is None:
+            return 200  # Already processed: acknowledge and move on.
+
+        apply_event(conn, event)  # Your business logic, in the same transaction.
+
+    return 200
+```
+
+Two deliveries of the same event racing each other are safe too: the database lets only one insert win, and the other waits and then finds the row.
+
+<Callout type="warning" title="Side effects outside the database">
+
+Emails and calls to other APIs can't be rolled back. Write them to an outbox table inside the transaction, and send them from a separate worker that marks each one as sent.
+
+</Callout>
+
+## Respond quickly
+
+If `apply_event` can take more than a few seconds, claim the event and enqueue a job instead, then respond `200`. Relay waits at most 15 seconds before it counts the attempt as failed.
+
+## Clean up
+
+Event IDs only need to be kept as long as Relay might redeliver: retries stop after about three days, and manual retries are possible for 30 days in live mode. A daily job can delete older rows:
+
+```sql
+DELETE FROM processed_events WHERE received_at < now() - interval '35 days';
+```

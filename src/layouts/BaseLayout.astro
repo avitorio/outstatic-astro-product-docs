@@ -1,0 +1,57 @@
+---
+import '@/styles/global.css';
+import BaseHead, { type Props as HeadProps } from '@/components/BaseHead.astro';
+import Footer from '@/components/Footer.astro';
+import Header from '@/components/Header.astro';
+import Icon from '@/components/Icon.astro';
+import NavDrawer from '@/components/NavDrawer.astro';
+import SearchDialog from '@/components/SearchDialog.astro';
+import { ANNOUNCEMENT, SITE } from '@/config';
+import type { SidebarGroup } from '@/lib/content';
+
+export type Props = HeadProps & {
+  /** Sidebar links, repeated in the mobile navigation drawer. */
+  sidebar?: SidebarGroup[];
+  area?: { href: string; label: string };
+};
+
+const { sidebar, area, ...head } = Astro.props;
+---
+
+<!doctype html>
+<html lang={SITE.lang}>
+  <head>
+    <BaseHead {...head} />
+    <slot name="head" />
+  </head>
+  <body class="flex min-h-dvh flex-col">
+    <a
+      href="#main"
+      class="sr-only z-50 rounded-md bg-accent px-4 py-2 font-medium text-accent-fg focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+    >
+      Skip to content
+    </a>
+    {
+      ANNOUNCEMENT && (
+        <div class="bg-accent px-4 py-2 text-center text-sm text-accent-fg dark:border-b dark:border-border dark:bg-accent-soft dark:text-fg">
+          <p>
+            {ANNOUNCEMENT.text}{' '}
+            {ANNOUNCEMENT.href && (
+              <a href={ANNOUNCEMENT.href} class="inline-flex items-center gap-1 font-semibold whitespace-nowrap underline underline-offset-4">
+                {ANNOUNCEMENT.linkText ?? 'Learn more'}
+                <Icon name="arrow-right" size={14} />
+              </a>
+            )}
+          </p>
+        </div>
+      )
+    }
+    <Header />
+    <main id="main" tabindex="-1" class="flex-1 outline-none">
+      <slot />
+    </main>
+    <Footer />
+    <SearchDialog />
+    <NavDrawer sidebar={sidebar} area={area} />
+  </body>
+</html>

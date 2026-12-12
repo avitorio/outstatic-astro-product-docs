@@ -1,0 +1,55 @@
+---
+title: "Rotate or revoke an API key"
+status: "published"
+description: "Replace an API key without downtime, or revoke a leaked key immediately. Every key action is recorded in the audit log."
+category: "account"
+order: 1
+publishedAt: "2026-10-16T10:00:00.000Z"
+author:
+  name: "Riley Chen"
+  picture: "/images/avatar-riley-chen.svg"
+slug: "rotate-api-keys"
+---
+
+import { Callout, Step, Steps } from '@/components/mdx';
+
+## Planned rotation
+
+Rotate keys on a schedule, or whenever someone with access leaves the team.
+
+<Steps>
+<Step title="Create a new key">
+
+In **Settings → API keys**, click **Create key** with the same environment and permissions as the old one.
+
+</Step>
+<Step title="Deploy the new key">
+
+Update the secret in every service that uses the old key, for example `RELAY_API_KEY`, and redeploy.
+
+</Step>
+<Step title="Check the old key is unused">
+
+Each key shows when it was last used. Wait until the old key's **Last used** time stops changing.
+
+</Step>
+<Step title="Revoke the old key">
+
+Click **Revoke**. Requests with that key now fail with `401`.
+
+</Step>
+</Steps>
+
+## A key has leaked
+
+<Callout type="danger" title="Revoke first">
+
+If a key was exposed, for example committed to a repository or pasted into a chat, revoke it **immediately**, then create and deploy a new one. A short outage is better than someone else sending events as you.
+
+</Callout>
+
+Then check **Settings → Audit log** for requests made with the leaked key, and contact support if you see anything you don't recognize.
+
+## Who can manage keys
+
+Only account owners and admins can create, view or revoke API keys. Members can see that keys exist and when they were last used, but not their values.

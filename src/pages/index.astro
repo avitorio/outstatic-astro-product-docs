@@ -1,0 +1,159 @@
+---
+import FormattedDate from '@/components/FormattedDate.astro';
+import Icon, { type IconName } from '@/components/Icon.astro';
+import SearchButton from '@/components/SearchButton.astro';
+import { SITE } from '@/config';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { areaLabel, badgeVariant, entryUrl, getDocSections, getReleases, getSupportGroups } from '@/lib/content';
+import { websiteJsonLd } from '@/lib/seo';
+
+const sections = await getDocSections();
+const firstDoc = sections[0]?.items[0];
+const concepts = sections.find((section) => section.value === 'concepts')?.items[0];
+const releases = (await getReleases()).slice(0, 3);
+const questions = (await getSupportGroups()).flatMap((group) => group.items).slice(0, 4);
+
+const cards: { title: string; description: string; href: string; icon: IconName }[] = [
+  {
+    title: 'Getting started',
+    description: 'Set up your account, get an API key and send your first request.',
+    href: firstDoc ? entryUrl(firstDoc) : '/docs/',
+    icon: 'rocket',
+  },
+  {
+    title: 'Core concepts',
+    description: 'How the pieces fit together, and the guarantees you can build on.',
+    href: concepts ? entryUrl(concepts) : '/docs/',
+    icon: 'layers',
+  },
+  {
+    title: areaLabel('guides'),
+    description: 'Step-by-step tutorials for common tasks, from local testing to production.',
+    href: '/guides/',
+    icon: 'book',
+  },
+  {
+    title: areaLabel('api'),
+    description: 'Every endpoint, parameter and response, with examples you can copy.',
+    href: '/api/',
+    icon: 'code',
+  },
+  {
+    title: 'Release notes',
+    description: 'What’s new, improved, fixed and deprecated in each release.',
+    href: '/changelog/',
+    icon: 'sparkles',
+  },
+  {
+    title: areaLabel('support'),
+    description: 'Troubleshooting, common questions and how to reach a human.',
+    href: '/support/',
+    icon: 'lifebuoy',
+  },
+];
+---
+
+<BaseLayout jsonLd={websiteJsonLd(Astro.site)}>
+  <section class="hero-backdrop relative isolate overflow-hidden border-b border-border">
+    <div class="mx-auto max-w-4xl px-4 pt-16 pb-14 text-center sm:px-6 sm:pt-24 sm:pb-20">
+      <p class="text-sm font-semibold text-accent">{SITE.name} documentation</p>
+      <h1 class="mt-3 text-4xl font-bold tracking-tight text-balance text-fg sm:text-5xl">{SITE.tagline}</h1>
+      <p class="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-pretty text-muted">{SITE.description}</p>
+      <div class="mt-9 flex justify-center">
+        <SearchButton variant="hero" />
+      </div>
+      <div class="mt-6 flex flex-wrap justify-center gap-3">
+        <a
+          href={firstDoc ? entryUrl(firstDoc) : '/docs/'}
+          class="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-accent-fg transition-colors hover:bg-accent-strong"
+        >
+          Get started <Icon name="arrow-right" size={16} />
+        </a>
+        <a
+          href="/api/"
+          class="inline-flex items-center gap-2 rounded-full border border-border-strong bg-bg px-5 py-2.5 text-sm font-semibold text-fg-soft transition-colors hover:border-accent hover:text-accent"
+        >
+          {areaLabel('api')}
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="explore-heading" class="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+    <h2 id="explore-heading" class="sr-only">Explore the documentation</h2>
+    <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        cards.map((card) => (
+          <li class="flex">
+            <a href={card.href} class="card w-full p-6">
+              <span class="mb-2 grid size-10 place-items-center rounded-lg bg-accent-soft text-accent">
+                <Icon name={card.icon} />
+              </span>
+              <span class="card__title text-base">{card.title}</span>
+              <span>{card.description}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <div class="mx-auto grid max-w-6xl gap-12 px-4 pb-20 sm:px-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+    {
+      releases.length > 0 && (
+        <section aria-labelledby="releases-heading">
+          <div class="mb-5 flex items-baseline justify-between gap-4">
+            <h2 id="releases-heading" class="text-xl font-semibold tracking-tight text-fg">
+              Latest release notes
+            </h2>
+            <a href="/changelog/" class="text-sm font-medium text-accent hover:underline">
+              All releases
+            </a>
+          </div>
+          <ul class="divide-y divide-border rounded-xl border border-border">
+            {releases.map((release) => (
+              <li>
+                <a href={entryUrl(release)} class="group block px-5 py-4 transition-colors hover:bg-surface">
+                  <span class="flex flex-wrap items-center gap-2 text-xs text-muted">
+                    {release.data.version && <span class="badge badge--accent font-mono">v{release.data.version}</span>}
+                    <FormattedDate date={release.data.publishedAt} />
+                    {release.data.tags.map((tag) => (
+                      <span class={`badge badge--${badgeVariant(tag.value)}`}>{tag.label}</span>
+                    ))}
+                  </span>
+                  <span class="mt-2 block font-medium text-fg group-hover:text-accent">{release.data.title}</span>
+                  {release.data.description && <span class="mt-1 block text-sm text-muted">{release.data.description}</span>}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    {
+      questions.length > 0 && (
+        <section aria-labelledby="questions-heading">
+          <div class="mb-5 flex items-baseline justify-between gap-4">
+            <h2 id="questions-heading" class="text-xl font-semibold tracking-tight text-fg">
+              Common questions
+            </h2>
+            <a href="/support/" class="text-sm font-medium text-accent hover:underline">
+              All articles
+            </a>
+          </div>
+          <ul class="space-y-2">
+            {questions.map((article) => (
+              <li>
+                <a href={entryUrl(article)} class="group flex items-start gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-surface">
+                  <Icon name="chevron-right" size={18} class="mt-0.5 shrink-0 text-accent" />
+                  <span class="text-fg-soft group-hover:text-fg">{article.data.title}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+  </div>
+</BaseLayout>

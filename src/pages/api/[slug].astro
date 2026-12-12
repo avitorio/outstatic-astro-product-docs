@@ -1,0 +1,49 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import ApiEndpoint from '@/components/mdx/ApiEndpoint.astro';
+import { components } from '@/components/mdx';
+import DocsLayout from '@/layouts/DocsLayout.astro';
+import { editUrl, getApiGroups, lastUpdated, type ApiPage } from '@/lib/content';
+import { entryJsonLd } from '@/lib/seo';
+
+export const getStaticPaths = (async () => {
+  const groups = await getApiGroups();
+  return groups.flatMap((group) =>
+    group.items.map((page) => ({ params: { slug: page.id }, props: { page, group: group.label } })),
+  );
+}) satisfies GetStaticPaths;
+
+interface Props {
+  page: ApiPage;
+  group: string;
+}
+
+const { page, group } = Astro.props;
+const { Content, headings } = await render(page);
+const updated = lastUpdated(page);
+const { method, endpoint } = page.data;
+---
+
+<DocsLayout
+  area="api"
+  title={method && endpoint ? `${page.data.title} (${method} ${endpoint})` : page.data.title}
+  description={page.data.description || undefined}
+  type="article"
+  publishedTime={page.data.publishedAt}
+  modifiedTime={updated}
+  jsonLd={entryJsonLd(page, Astro.site)}
+  heading={page.data.title}
+  lead={page.data.description}
+  breadcrumbs={[{ label: group }, { label: page.data.title }]}
+  headings={headings}
+  updated={updated}
+  editUrl={editUrl(page)}
+  searchable
+>
+  {method && endpoint && <ApiEndpoint slot="meta" method={method} path={endpoint} />}
+
+  <div class="prose">
+    <Content components={components} />
+  </div>
+</DocsLayout>

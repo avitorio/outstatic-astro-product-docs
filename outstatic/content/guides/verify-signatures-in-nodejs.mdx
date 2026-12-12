@@ -1,0 +1,116 @@
+---
+title: "Verify webhook signatures in a Node.js server"
+status: "published"
+description: "Read the raw body, check the Relay-Signature header and reject anything that doesn't match, using only Node's built-in modules."
+difficulty: "intermediate"
+publishedAt: "2026-10-20T09:00:00.000Z"
+updatedAt: "2026-10-27T09:00:00.000Z"
+tags:
+  - label: "Security"
+    value: "security"
+  - label: "Node.js"
+    value: "nodejs"
+author:
+  name: "Sam Okafor"
+  picture: "/images/avatar-sam-okafor.svg"
+slug: "verify-signatures-in-nodejs"
+---
+
+import { Callout } from '@/components/mdx';
+
+This guide turns the server from [Receive webhooks on your laptop](/guides/receive-webhooks-locally/) into one that only accepts genuine requests from Relay. It uses `node:http` and `node:crypto`, so it works the same in any framework once you can get at the raw request body.
+
+## 1. Keep the raw body
+
+The signature covers the exact bytes Relay sent. If you parse the JSON first and stringify it again, whitespace and key order can change and the signature won't match. Collect the body as a `Buffer`:
+
+```js
+async function readBody(request) {
+  const chunks = [];
+  for await (const chunk of request) chunks.push(chunk);
+  return Buffer.concat(chunks);
+}
+```
+
+## 2. Check the signature
+
+```js title="verify.mjs"
+import { createHmac, timingSafeEqual } from 'node:crypto';
+
+const TOLERANCE_SECONDS = 5 * 60;
+
+export function verify(rawBody, header = '', secret) {
+  const parts = header.split(',').map((part) => part.split('='));
+  const timestamp = Number(parts.find(([key]) => key === 't')?.[1]);
+  const signatures = parts.filter(([key]) => key === 'v1').map(([, value]) => value);
+
+  if (!timestamp || Math.abs(Date.now() / 1000 - timestamp) > TOLERANCE_SECONDS) return false;
+
+  const expected = createHmac('sha256', secret)
+    .update(`${timestamp}.`)
+    .update(rawBody)
+    .digest();
+
+  return signatures.some((signature) => {
+    const received = Buffer.from(signature, 'hex');
+    return received.length === expected.length && timingSafeEqual(received, expected);
+  });
+}
+```
+
+`timingSafeEqual` takes the same time whether the first byte or the last one differs, so an attacker can't guess a valid signature one byte at a time.
+
+## 3. Reject what doesn't match
+
+```js title="server.mjs"
+import { createServer } from 'node:http';
+import { verify } from './verify.mjs';
+
+const secret = process.env.RELAY_SIGNING_SECRET;
+
+async function readBody(request) {
+  const chunks = [];
+  for await (const chunk of request) chunks.push(chunk);
+  return Buffer.concat(chunks);
+}
+
+async function handle(event) {
+  // Your business logic.
+}
+
+createServer(async (request, response) => {
+  const rawBody = await readBody(request);
+
+  if (!verify(rawBody, request.headers['relay-signature'], secret)) {
+    response.writeHead(400).end('Invalid signature');
+    return;
+  }
+
+  const event = JSON.parse(rawBody);
+  // Respond fast, then do the work in the background.
+  response.writeHead(200).end();
+  await handle(event);
+}).listen(3000);
+```
+
+<Callout type="warning" title="Respond before slow work">
+
+Relay waits up to 15 seconds for a response. Anything slower counts as a failure and is retried, even if your handler finished in the end. Respond with `200` first, or push the event onto a queue.
+
+</Callout>
+
+## 4. Test it
+
+With `relay listen` running, set `RELAY_SIGNING_SECRET` to the secret it prints and trigger an event: you should see `200`. Then send a forged request:
+
+```bash
+curl -i http://localhost:3000/webhooks \
+  -H "Relay-Signature: t=$(date +%s),v1=0000" \
+  -d '{"type":"invoice.paid"}'
+```
+
+It's rejected with `400 Invalid signature`.
+
+## During a secret rotation
+
+When you rotate an endpoint's secret, Relay signs with both secrets for 24 hours, so the header has two `v1` values. The code above already accepts a request when any of them matches. Update `RELAY_SIGNING_SECRET` within those 24 hours.

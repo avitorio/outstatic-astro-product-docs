@@ -1,0 +1,55 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import FormattedDate from '@/components/FormattedDate.astro';
+import { components } from '@/components/mdx';
+import DocsLayout from '@/layouts/DocsLayout.astro';
+import { badgeVariant, editUrl, getReleases, type Release } from '@/lib/content';
+import { entryJsonLd } from '@/lib/seo';
+
+export const getStaticPaths = (async () => {
+  const releases = await getReleases();
+  return releases.map((release) => ({ params: { slug: release.id }, props: { release } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  release: Release;
+}
+
+const { release } = Astro.props;
+const { Content, headings } = await render(release);
+const { version, tags } = release.data;
+---
+
+<DocsLayout
+  area="changelog"
+  title={version ? `${release.data.title} (v${version})` : release.data.title}
+  description={release.data.description || undefined}
+  type="article"
+  publishedTime={release.data.publishedAt}
+  jsonLd={entryJsonLd(release, Astro.site, 'Article')}
+  heading={release.data.title}
+  lead={release.data.description}
+  breadcrumbs={[{ label: version ? `v${version}` : release.data.title }]}
+  headings={headings}
+  editUrl={editUrl(release)}
+  searchable
+>
+  <p slot="eyebrow" class="mb-3 flex flex-wrap items-center gap-3 text-sm text-muted">
+    {version && <span class="badge badge--accent font-mono">v{version}</span>}
+    <FormattedDate date={release.data.publishedAt} />
+  </p>
+  {
+    tags.length > 0 && (
+      <ul slot="meta" class="mt-5 flex flex-wrap gap-1.5" aria-label="Changes in this release" data-pagefind-ignore>
+        {tags.map((tag) => (
+          <li class={`badge badge--${badgeVariant(tag.value)}`}>{tag.label}</li>
+        ))}
+      </ul>
+    )
+  }
+
+  <div class="prose">
+    <Content components={components} />
+  </div>
+</DocsLayout>

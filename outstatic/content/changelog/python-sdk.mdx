@@ -1,0 +1,26 @@
+---
+title: "Python SDK"
+status: "published"
+description: "The official Python SDK is generally available, with typed models, automatic retries and signature verification."
+version: "1.5.0"
+publishedAt: "2026-09-09T14:00:00.000Z"
+tags:
+  - label: "New"
+    value: "new"
+  - label: "Fixed"
+    value: "fixed"
+author:
+  name: "Sam Okafor"
+  picture: "/images/avatar-sam-okafor.svg"
+slug: "python-sdk"
+---
+
+## New
+
+- **Python SDK.** `pip install acme-relay` for Python 3.10 and newer. It has the same methods as the Node.js SDK, typed models, and `verify_signature()` for receivers. See [Server SDKs](/docs/sdks/).
+- `relay trigger` in the CLI accepts `--payload` with a JSON file, for testing your own payload shapes.
+
+## Fixed
+
+- Event lists filtered by `created_after` could skip events created in the same second as the cursor.
+- The CLI no longer drops the connection after an hour of inactivity in `relay listen`.

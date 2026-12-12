@@ -1,0 +1,104 @@
+---
+/**
+ * Everything in <head>: title, description, canonical URL, Open Graph / Twitter cards,
+ * RSS + sitemap links, JSON-LD and the no-flash theme script.
+ */
+import { SITE } from '@/config';
+import { absoluteUrl } from '@/lib/content';
+
+export interface Props {
+  /** Page title without the site name. Omit on the home page. */
+  title?: string;
+  description?: string;
+  /** Social card image: a path like /images/og.png or an absolute URL. */
+  image?: string;
+  imageAlt?: string;
+  type?: 'website' | 'article';
+  publishedTime?: Date;
+  modifiedTime?: Date;
+  noindex?: boolean;
+  /** One or more schema.org objects, rendered as JSON-LD. */
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const {
+  title,
+  description = SITE.description,
+  image = SITE.defaultOgImage,
+  imageAlt,
+  type = 'website',
+  publishedTime,
+  modifiedTime,
+  noindex = false,
+  jsonLd,
+} = Astro.props;
+
+const homeTitle = [SITE.name, SITE.titleSuffix].filter(Boolean).join(' ');
+const fullTitle = title ? SITE.titleTemplate.replace('%s', title) : homeTitle;
+const canonical = absoluteUrl(Astro.url.pathname, Astro.site);
+const imageUrl = absoluteUrl(image, Astro.site);
+const isDefaultImage = image === SITE.defaultOgImage;
+const rssUrl = absoluteUrl('/changelog/rss.xml', Astro.site);
+
+// Escape "<" so page content can never close the JSON-LD <script> early.
+const jsonLdHtml = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : undefined;
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+{noindex && <meta name="robots" content="noindex" />}
+<meta name="generator" content={Astro.generator} />
+
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="alternate" type="application/rss+xml" title={`${SITE.name} release notes`} href={rssUrl} />
+<link rel="sitemap" href="/sitemap-index.xml" />
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#11141a" media="(prefers-color-scheme: dark)" />
+
+<!-- Open Graph -->
+<meta property="og:type" content={type} />
+<meta property="og:site_name" content={homeTitle} />
+<meta property="og:locale" content={SITE.locale} />
+<meta property="og:url" content={canonical} />
+<meta property="og:title" content={title ?? homeTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:image" content={imageUrl} />
+{
+  isDefaultImage && (
+    <>
+      <meta property="og:image:width" content="1200" />
+      <meta property="og:image:height" content="630" />
+    </>
+  )
+}
+<meta property="og:image:alt" content={imageAlt ?? `${homeTitle}`} />
+{type === 'article' && publishedTime && <meta property="article:published_time" content={publishedTime.toISOString()} />}
+{type === 'article' && modifiedTime && <meta property="article:modified_time" content={modifiedTime.toISOString()} />}
+
+<!-- Twitter / X -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title ?? homeTitle} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={imageUrl} />
+{SITE.twitterHandle && <meta name="twitter:site" content={SITE.twitterHandle} />}
+
+{jsonLdHtml && <script type="application/ld+json" set:html={jsonLdHtml} />}
+
+<!-- Apply the saved or system color theme before the page paints (no flash). -->
+<script is:inline>
+  (() => {
+    const root = document.documentElement;
+    root.classList.add('js');
+    let theme = null;
+    try {
+      theme = localStorage.getItem('theme');
+    } catch {}
+    if (theme !== 'light' && theme !== 'dark') {
+      theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    root.classList.toggle('dark', theme === 'dark');
+  })();
+</script>

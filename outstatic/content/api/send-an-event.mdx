@@ -1,0 +1,113 @@
+---
+title: "Send an event"
+status: "published"
+description: "Create an event. Relay delivers it to every enabled endpoint subscribed to its type and returns the event with its delivery counts."
+group: "events"
+method: "POST"
+endpoint: "/v1/events"
+order: 1
+publishedAt: "2026-10-01T10:00:00.000Z"
+updatedAt: "2026-11-11T15:00:00.000Z"
+author:
+  name: "Sam Okafor"
+  picture: "/images/avatar-sam-okafor.svg"
+slug: "send-an-event"
+---
+
+import { Tab, Tabs } from '@/components/mdx';
+
+Creates an event and queues one delivery for each matching endpoint. The request returns as soon as the event is stored; deliveries happen in the background.
+
+## Headers
+
+| Header | Required | Description |
+| --- | --- | --- |
+| `Authorization` | Yes | `Bearer` followed by an API key with `events:write`. |
+| `Idempotency-Key` | No | Up to 255 characters. Strongly recommended. See [Idempotency](/api/overview/#idempotency). |
+
+## Body parameters
+
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| `type` | string | Yes | The event type, like `invoice.paid`. Lowercase letters, digits, `.`, `_` and `-`, up to 100 characters. |
+| `payload` | object | Yes | Any JSON object, up to 256 KB. Delivered as the request body. |
+| `endpoint_ids` | string[] | No | Deliver only to these endpoints (they must still match `type`). By default, every matching endpoint. |
+| `metadata` | object | No | Up to 20 string key-value pairs, stored with the event but not delivered. |
+
+## Request
+
+<Tabs label="Request example" syncKey="language">
+<Tab label="curl">
+
+```bash
+curl https://api.relay.example.com/v1/events \
+  -H "Authorization: Bearer $RELAY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: invoice-1042-paid" \
+  -d '{
+    "type": "invoice.paid",
+    "payload": {
+      "invoice_id": "inv_1042",
+      "customer_id": "cus_88",
+      "amount": 4900,
+      "currency": "usd"
+    }
+  }'
+```
+
+</Tab>
+<Tab label="Node.js">
+
+```js
+const event = await relay.events.send(
+  {
+    type: 'invoice.paid',
+    payload: { invoice_id: 'inv_1042', customer_id: 'cus_88', amount: 4900, currency: 'usd' },
+  },
+  { idempotencyKey: 'invoice-1042-paid' },
+);
+```
+
+</Tab>
+<Tab label="Python">
+
+```python
+event = relay.events.send(
+    type="invoice.paid",
+    payload={"invoice_id": "inv_1042", "customer_id": "cus_88", "amount": 4900, "currency": "usd"},
+    idempotency_key="invoice-1042-paid",
+)
+```
+
+</Tab>
+</Tabs>
+
+## Response
+
+Returns `202 Accepted` with the [event object](/docs/events/#the-event-object). Delivery counts start as `pending`.
+
+```json title="202 Accepted"
+{
+  "id": "evt_2Lq8hX4tVb",
+  "type": "invoice.paid",
+  "payload": {
+    "invoice_id": "inv_1042",
+    "customer_id": "cus_88",
+    "amount": 4900,
+    "currency": "usd"
+  },
+  "metadata": {},
+  "created_at": "2026-12-01T14:32:08Z",
+  "deliveries": { "total": 2, "succeeded": 0, "failed": 0, "pending": 2 }
+}
+```
+
+An event that matches no endpoint is still stored and returned, with `"total": 0`.
+
+## Errors
+
+| Status | Code | Reason |
+| --- | --- | --- |
+| `400` | `parameter_invalid` | `type` has invalid characters, or `payload` isn't an object. |
+| `400` | `payload_too_large` | `payload` is over 256 KB. |
+| `409` | `idempotency_key_reused` | The same key was used with a different body. |

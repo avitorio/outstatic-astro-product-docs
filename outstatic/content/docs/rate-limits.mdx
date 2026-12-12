@@ -1,0 +1,67 @@
+---
+title: "Rate limits"
+status: "published"
+description: "Relay limits API requests per key. Learn the limits, the headers that report them and how to back off when you hit one."
+section: "configuration"
+order: 2
+publishedAt: "2026-10-05T10:00:00.000Z"
+updatedAt: "2026-11-11T15:00:00.000Z"
+author:
+  name: "Riley Chen"
+  picture: "/images/avatar-riley-chen.svg"
+slug: "rate-limits"
+---
+
+import { Callout } from '@/components/mdx';
+
+Rate limits protect the API from bursts that would slow it down for everyone. They apply per API key, per second.
+
+| Request | Live | Test |
+| --- | --- | --- |
+| `POST /v1/events` | 100 per second | 25 per second |
+| Everything else | 25 per second | 10 per second |
+
+Limits on **deliveries** are separate and set per endpoint: by default, Relay sends at most 20 concurrent requests to one endpoint. You can lower that in the endpoint's settings if a receiver can't keep up.
+
+## Rate limit headers
+
+Every API response reports where you stand:
+
+```http
+HTTP/1.1 200 OK
+RateLimit-Limit: 100
+RateLimit-Remaining: 87
+RateLimit-Reset: 1
+```
+
+| Header | Meaning |
+| --- | --- |
+| `RateLimit-Limit` | Requests allowed in the current window. |
+| `RateLimit-Remaining` | Requests left in the current window. |
+| `RateLimit-Reset` | Seconds until the window resets. |
+
+## When you hit a limit
+
+Requests over the limit fail with `429 Too Many Requests` and a `Retry-After` header, in seconds. Wait at least that long, then retry with exponential backoff:
+
+```js title="send-with-backoff.js"
+async function sendWithBackoff(relay, event, attempts = 5) {
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    try {
+      return await relay.events.send(event);
+    } catch (error) {
+      if (error.status !== 429 || attempt === attempts - 1) throw error;
+      const wait = Math.max(error.retryAfter ?? 1, 2 ** attempt) * 1000;
+      await new Promise((resolve) => setTimeout(resolve, wait));
+    }
+  }
+}
+```
+
+The SDKs retry `429` responses on their own, up to three times. See the `maxRetries` option in [Server SDKs](/docs/sdks/).
+
+<Callout type="note">
+
+If you regularly need more than these limits, for example for a large backfill, contact support before you start. Limits can be raised per account.
+
+</Callout>

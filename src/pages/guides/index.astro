@@ -1,0 +1,45 @@
+---
+import DocsLayout from '@/layouts/DocsLayout.astro';
+import { SITE } from '@/config';
+import { areaLabel, badgeVariant, entryUrl, getGuideGroups } from '@/lib/content';
+import { areaBreadcrumbJsonLd } from '@/lib/seo';
+
+const groups = await getGuideGroups();
+---
+
+<DocsLayout
+  area="guides"
+  title={areaLabel('guides')}
+  description={`Step-by-step tutorials for common ${SITE.name} tasks, from your first local webhook to production-ready retries.`}
+  jsonLd={areaBreadcrumbJsonLd('guides', Astro.site)}
+  heading="Guides"
+  lead="Step-by-step tutorials for common tasks, from your first local webhook to production-ready handlers."
+>
+  <div class="space-y-12">
+    {
+      groups.map((group) => (
+        <section aria-labelledby={`level-${group.value}`}>
+          <h2 id={`level-${group.value}`} class="mb-4 flex items-center gap-2 text-xl font-semibold tracking-tight text-fg">
+            {group.label}
+          </h2>
+          <ul class="grid gap-4 sm:grid-cols-2">
+            {group.items.map((guide) => (
+              <li class="flex">
+                <a href={entryUrl(guide)} class="card w-full">
+                  <span class="card__title">{guide.data.title}</span>
+                  {guide.data.description && <span class="line-clamp-3">{guide.data.description}</span>}
+                  <span class="mt-auto flex flex-wrap gap-1.5 pt-2">
+                    <span class={`badge badge--${badgeVariant(group.value)}`}>{group.label}</span>
+                    {guide.data.tags.map((tag) => (
+                      <span class="badge">{tag.label}</span>
+                    ))}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+</DocsLayout>

@@ -1,0 +1,42 @@
+---
+title: "Which IP addresses send webhooks?"
+status: "published"
+description: "Relay sends every delivery from a fixed set of IP ranges, so you can allow them in a firewall. Verify signatures as well."
+category: "security"
+order: 1
+publishedAt: "2026-10-16T09:00:00.000Z"
+author:
+  name: "Sam Okafor"
+  picture: "/images/avatar-sam-okafor.svg"
+slug: "ip-addresses"
+---
+
+import { Callout } from '@/components/mdx';
+
+All deliveries come from these ranges:
+
+| Region | IPv4 range |
+| --- | --- |
+| Primary | `192.0.2.0/24` |
+| Secondary | `198.51.100.0/24` |
+
+The current list is also available as JSON, so you can keep a firewall in sync automatically:
+
+```bash
+curl https://api.relay.example.com/v1/ip-ranges
+```
+
+```json title="200 OK"
+{
+  "ipv4": ["192.0.2.0/24", "198.51.100.0/24"],
+  "updated_at": "2026-10-16T09:00:00Z"
+}
+```
+
+We announce changes to these ranges in the [changelog](/changelog/) at least 30 days ahead.
+
+<Callout type="warning" title="An allowlist isn't enough on its own">
+
+Many services share cloud IP ranges, and the [Relay CLI](/docs/cli/) forwards from your own machine. Always [verify the signature](/docs/webhook-signatures/) too: it's the only check that proves a request came from Relay for that endpoint.
+
+</Callout>

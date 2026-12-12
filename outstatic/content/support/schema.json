@@ -1,0 +1,48 @@
+{
+  "title": "support",
+  "type": "object",
+  "properties": {
+    "description": {
+      "title": "Description",
+      "description": "One or two sentences shown on the support index, under the title and in search results.",
+      "required": true,
+      "fieldType": "Text",
+      "dataType": "string"
+    },
+    "category": {
+      "title": "Category",
+      "description": "Groups articles on /support/. Categories appear in the order set in src/config.ts.",
+      "required": true,
+      "fieldType": "Select",
+      "dataType": "string",
+      "values": [
+        {
+          "value": "troubleshooting",
+          "label": "Troubleshooting"
+        },
+        {
+          "value": "security",
+          "label": "Security"
+        },
+        {
+          "value": "account",
+          "label": "Account and access"
+        }
+      ]
+    },
+    "order": {
+      "title": "Order",
+      "description": "Position in its category, lowest first.",
+      "required": true,
+      "fieldType": "Number",
+      "dataType": "number"
+    },
+    "updatedAt": {
+      "title": "Last updated",
+      "description": "Optional. Shown as the article's last updated date. Falls back to the published date.",
+      "required": false,
+      "fieldType": "Date",
+      "dataType": "date"
+    }
+  }
+}

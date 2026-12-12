@@ -1,0 +1,22 @@
+---
+/**
+ * An HTTP method and path, e.g. at the top of an API page or inside a guide.
+ * Path parameters in braces are highlighted.
+ *
+ * <ApiEndpoint method="POST" path="/v1/endpoints/{endpoint_id}/rotate-secret" />
+ */
+interface Props {
+  method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+  path: string;
+}
+
+const { method, path } = Astro.props;
+const parts = path.split(/(\{[^}]+\})/).filter(Boolean);
+---
+
+<div class="api-endpoint not-prose">
+  <span class={`method method--${method.toLowerCase()}`}>{method}</span>
+  <code class="api-endpoint__path">
+    {parts.map((part) => (part.startsWith('{') ? <span class="api-endpoint__param">{part}</span> : part))}
+  </code>
+</div>

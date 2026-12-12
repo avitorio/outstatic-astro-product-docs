@@ -1,0 +1,771 @@
+{
+  "commit": "",
+  "generated": "Sat, 12 Dec 2026 16:29:25 GMT",
+  "metadata": [
+    {
+      "__outstatic": {
+        "commit": "ca5caddab81a1c78f7963e6458018fae030109cc",
+        "hash": "3341460620",
+        "path": "outstatic/content/api/create-an-endpoint.mdx"
+      },
+      "author": {
+        "name": "Sam Okafor",
+        "picture": "/images/avatar-sam-okafor.svg"
+      },
+      "collection": "api",
+      "description": "Register a URL to receive webhooks for a set of event types. The response is the only time the full signing secret is returned by the API.",
+      "endpoint": "/v1/endpoints",
+      "group": "endpoints",
+      "method": "POST",
+      "order": 1,
+      "publishedAt": "2026-10-01T11:00:00.000Z",
+      "slug": "create-an-endpoint",
+      "status": "published",
+      "title": "Create an endpoint",
+      "updatedAt": "2026-11-03T09:00:00.000Z"
+    },
+    {
+      "__outstatic": {
+        "commit": "b442f5652461dee04a36520da29be54a5197bc95",
+        "hash": "3675163865",
+        "path": "outstatic/content/api/delete-an-endpoint.mdx"
+      },
+      "author": {
+        "name": "Sam Okafor",
+        "picture": "/images/avatar-sam-okafor.svg"
+      },
+      "collection": "api",
+      "description": "Permanently delete an endpoint. Pending deliveries to it are cancelled; its delivery history stays in the logs.",
+      "endpoint": "/v1/endpoints/{endpoint_id}",
+      "group": "endpoints",
+      "method": "DELETE",
+      "order": 2,
+      "publishedAt": "2026-10-01T11:30:00.000Z",
+      "slug": "delete-an-endpoint",
+      "status": "published",
+      "title": "Delete an endpoint"
+    },
+    {
+      "__outstatic": {
+        "commit": "3f4455daf31e86e44f3b78d89402d5ffce1b1bb8",
+        "hash": "771625070",
+        "path": "outstatic/content/api/list-events.mdx"
+      },
+      "author": {
+        "name": "Sam Okafor",
+        "picture": "/images/avatar-sam-okafor.svg"
+      },
+      "collection": "api",
+      "description": "List events in the current environment, newest first, with optional filters by type and creation date.",
+      "endpoint": "/v1/events",
+      "group": "events",
+      "method": "GET",
+      "order": 2,
+      "publishedAt": "2026-10-01T10:30:00.000Z",
+      "slug": "list-events",
+      "status": "published",
+      "title": "List events"
+    },
+    {
+      "__outstatic": {
+        "commit": "b14c311b3cb087ab1a4a41f0f6f078d42198ecdf",
+        "hash": "193391199",
+        "path": "outstatic/content/api/overview.mdx"
+      },
+      "author": {
+        "name": "Sam Okafor",
+        "picture": "/images/avatar-sam-okafor.svg"
+      },
+      "collection": "api",
+      "description": "Base URL, authentication, request and response formats, pagination, idempotency and errors for the Relay REST API.",
+      "group": "overview",
+      "order": 1,
+      "publishedAt": "2026-10-01T09:00:00.000Z",
+      "slug": "overview",
+      "status": "published",
+      "title": "API overview",
+      "updatedAt": "2026-12-02T10:00:00.000Z"
+    },
+    {
+      "__outstatic": {
+        "commit": "876cfd607e2ecd4431363f2d6d013bf15e01ec24",
+        "hash": "4130736422",
+        "path": "outstatic/content/api/retry-a-delivery.mdx"
+      },
+      "author": {
+        "name": "Sam Okafor",
+        "picture": "/images/avatar-sam-okafor.svg"
+      },
+      "collection": "api",
+      "description": "Send a failed delivery again right away, without waiting for the next scheduled attempt. Works for up to 30 days after the event.",
+      "endpoint": "/v1/deliveries/{delivery_id}/retry",
+      "group": "deliveries",
+      "method": "POST",
+      "order": 1,
+      "publishedAt": "2026-10-01T12:00:00.000Z",
+      "slug": "retry-a-delivery",
+      "status": "published",
+      "title": "Retry a delivery",
+      "updatedAt": "2026-12-02T10:00:00.000Z"
+    },
+    {
+      "__outstatic": {
+        "commit": "f08be7f17677c63966dbbad7b25fcfa9bb1db18b",
+        "hash": "3639039612",
+        "path": "outstatic/content/api/send-an-event.mdx"
+      },
+      "author": {
+        "name": "Sam Okafor",
+        "picture": "/images/avatar-sam-okafor.svg"
+      },
+      "collection": "api",
+      "description": "Create an event. Relay delivers it to every enabled endpoint subscribed to its type and returns the event with its delivery counts.",
+      "endpoint": "/v1/events",
+      "group": "events",
+      "method": "POST",
+      "order": 1,
+      "publishedAt": "2026-10-01T10:00:00.000Z",
+      "slug": "send-an-event",
+      "status": "published",
+      "title": "Send an event",
+      "updatedAt": "2026-11-11T15:00:00.000Z"
+    },
+    {
+      "__outstatic": {
+        "commit": "4d3089bf75cb092df97cf4d5cf4cb624747598bd",
+        "hash": "3076315038",
+        "path": "outstatic/content/changelog/bulk-retries.mdx"
+      },
+      "author": {
+        "name": "Riley Chen",
+        "picture": "/images/avatar-riley-chen.svg"
+      },
+      "collection": "changelog",
+      "description": "Retry every failed delivery for an endpoint in one go, from the dashboard or the API, after the receiver is fixed.",
+      "publishedAt": "2026-12-02T14:00:00.000Z",
+      "slug": "bulk-retries",
+      "status": "published",
+      "tags": [
+        {
+          "label": "New",
+          "value": "new"
+        },
+        {
+          "label": "Improved",
+          "value": "improved"
+        },
+        {
+          "label": "Fixed",
+          "value": "fixed"
+        }
+      ],
+      "title": "Bulk retries for failed deliveries",
+      "version": "1.8.0"
+    },
+    {
+      "__outstatic": {
+        "commit": "1ddb03729f567b9d19ad95eeb2813e25cc658af6",
+        "hash": "3488111191",
+        "path": "outstatic/content/changelog/delivery-log-search.mdx"
+      },
+      "author": {
+        "name": "Riley Chen",
+        "picture": "/images/avatar-riley-chen.svg"
+      },
+      "collection": "changelog",
+      "description": "Search delivery logs by event ID, delivery ID, status code or payload text, and keep filters when you share a link.",
+      "publishedAt": "2026-11-11T14:00:00.000Z",
+      "slug": "delivery-log-search",
+      "status": "published",
+      "tags": [
+        {
+          "label": "Improved",
+          "value": "improved"
+        },
+        {
+          "label": "Fixed",
+          "value": "fixed"
+        }
+      ],
+      "title": "Faster delivery log search",
+      "version": "1.7.0"
+    },
+    {
+      "__outstatic": {
+        "commit": "f6808fa5d9d1e008e5e980d2a1bcd8159050b93d",
+        "hash": "61728328",
+        "path": "outstatic/content/changelog/endpoint-filters.mdx"
+      },
+      "author": {
+        "name": "Riley Chen",
+        "picture": "/images/avatar-riley-chen.svg"
+      },
+      "collection": "changelog",
+      "description": "Endpoints can now filter events on payload fields, not just event types, and the dashboard can test a filter before you save it.",
+      "publishedAt": "2026-08-12T14:00:00.000Z",
+      "slug": "endpoint-filters",
+      "status": "published",
+      "tags": [
+        {
+          "label": "New",
+          "value": "new"
+        },
+        {
+          "label": "Improved",
+          "value": "improved"
+        }
+      ],
+      "title": "Payload filters for endpoints",
+      "version": "1.4.0"
+    },
+    {
+      "__outstatic": {
+        "commit": "2da6935f9aad29489d772fb0e2fb5f953241e089",
+        "hash": "3732650649",
+        "path": "outstatic/content/changelog/event-replay-preview.mdx"
+      },
+      "author": {
+        "name": "Riley Chen",
+        "picture": "/images/avatar-riley-chen.svg"
+      },
+      "collection": "changelog",
+      "description": "Draft release notes for an upcoming version. Drafts are never built, so this entry doesn't appear on the site or in the RSS feed.",
+      "publishedAt": "2026-12-10T14:00:00.000Z",
+      "slug": "event-replay-preview",
+      "status": "draft",
+      "tags": [
+        {
+          "label": "New",
+          "value": "new"
+        }
+      ],
+      "title": "Event replay preview",
+      "version": "1.9.0"
+    },
+    {
+      "__outstatic": {
+        "commit": "f9c32c16c41590ffae531a902a973b6826531362",
+        "hash": "400712965",
+        "path": "outstatic/content/changelog/python-sdk.mdx"
+      },
+      "author": {
+        "name": "Sam Okafor",
+        "picture": "/images/avatar-sam-okafor.svg"
+      },
+      "collection": "changelog",
+      "description": "The official Python SDK is generally available, with typed models, automatic retries and signature verification.",
+      "publishedAt": "2026-09-09T14:00:00.000Z",
+      "slug": "python-sdk",
+      "status": "published",
+      "tags": [
+        {
+          "label": "New",
+          "value": "new"
+        },
+        {
+          "label": "Fixed",
+          "value": "fixed"
+        }
+      ],
+      "title": "Python SDK",
+      "version": "1.5.0"
+    },
+    {
+      "__outstatic": {
+        "commit": "8d864fdce1cbd55ee5644c54362a9a97e8370bc4",
+        "hash": "3195854682",
+        "path": "outstatic/content/changelog/signing-secret-rotation.mdx"
+      },
+      "author": {
+        "name": "Sam Okafor",
+        "picture": "/images/avatar-sam-okafor.svg"
+      },
+      "collection": "changelog",
+      "description": "Rotate an endpoint's signing secret without downtime: both secrets sign requests for 24 hours. The v0 signature scheme is deprecated.",
+      "publishedAt": "2026-10-14T14:00:00.000Z",
+      "slug": "signing-secret-rotation",
+      "status": "published",
+      "tags": [
+        {
+          "label": "New",
+          "value": "new"
+        },
+        {
+          "label": "Deprecated",
+          "value": "deprecated"
+        }
+      ],
+      "title": "Signing secret rotation",
+      "version": "1.6.0"
+    },
+    {
+      "__outstatic": {
+        "commit": "501d2b5af508ac1f48c80c85bebd0fa88deda5b6",
+        "hash": "121084661",
+        "path": "outstatic/content/docs/authentication.mdx"
+      },
+      "author": {
+        "name": "Riley Chen",
+        "picture": "/images/avatar-riley-chen.svg"
+      },
+      "collection": "docs",
+      "description": "Authenticate API requests with a secret key in the Authorization header. Test and live keys are separate, and you can rotate them at any time.",
+      "order": 3,
+      "publishedAt": "2026-10-01T10:00:00.000Z",
+      "section": "getting-started",
+      "slug": "authentication",
+      "status": "published",
+      "title": "Authentication"
+    },
+    {
+      "__outstatic": {
+        "commit": "7718499c78839d6ba068904933e01248dd206675",
+        "hash": "158059871",
+        "path": "outstatic/content/docs/cli.mdx"
+      },
+      "author": {
+        "name": "Sam Okafor",
+        "picture": "/images/avatar-sam-okafor.svg"
+      },
+      "collection": "docs",
+      "description": "Forward webhooks to your machine, trigger test events and tail delivery logs from the terminal.",
+      "order": 2,
+      "publishedAt": "2026-10-06T10:00:00.000Z",
+      "section": "integrations",
+      "slug": "cli",
+      "status": "published",
+      "title": "Relay CLI",
+      "updatedAt": "2026-11-11T15:00:00.000Z"
+    },
+    {
+      "__outstatic": {
+        "commit": "65216ca3a928f93b1842db666292c0ee3b726f58",
+        "hash": "66922522",
+        "path": "outstatic/content/docs/deliveries-and-retries.mdx"
+      },
+      "author": {
+        "name": "Sam Okafor",
+        "picture": "/images/avatar-sam-okafor.svg"
+      },
+      "collection": "docs",
+      "description": "How Relay sends each event to each endpoint, what counts as success, and the retry schedule that runs when an endpoint is down.",
+      "order": 3,
+      "publishedAt": "2026-10-02T11:00:00.000Z",
+      "section": "concepts",
+      "slug": "deliveries-and-retries",
+      "status": "published",
+      "title": "Deliveries and retries",
+      "updatedAt": "2026-12-02T10:00:00.000Z"
+    },
+    {
+      "__outstatic": {
+        "commit": "d1359606a6344ed3ac43b62a4261eb3ca0adf3ac",
+        "hash": "2290427401",
+        "path": "outstatic/content/docs/editing-these-docs.mdx"
+      },
+      "author": {
+        "name": "Riley Chen",
+        "picture": "/images/avatar-riley-chen.svg"
+      },
+      "collection": "docs",
+      "description": "How this site's content maps to Outstatic collections and fields, and how sidebar order, drafts and search follow from what you save.",
+      "order": 1,
+      "publishedAt": "2026-10-08T09:00:00.000Z",
+      "section": "contributing",
+      "slug": "editing-these-docs",
+      "status": "published",
+      "title": "Editing these docs with Outstatic",
+      "updatedAt": "2026-12-02T10:00:00.000Z"
+    },
+    {
+      "__outstatic": {
+        "commit": "d39caf9df5d052a0fbadf38c71b43b3d4891c272",
+        "hash": "3284588237",
+        "path": "outstatic/content/docs/endpoints.mdx"
+      },
+      "author": {
+        "name": "Sam Okafor",
+        "picture": "/images/avatar-sam-okafor.svg"
+      },
+      "collection": "docs",
+      "description": "An endpoint is an HTTPS URL that receives webhooks. Each one subscribes to event types, has its own signing secret and can be paused or disabled.",
+      "order": 2,
+      "publishedAt": "2026-10-02T10:00:00.000Z",
+      "section": "concepts",
+      "slug": "endpoints",
+      "status": "published",
+      "title": "Endpoints",
+      "updatedAt": "2026-11-11T15:00:00.000Z"
+    },
+    {
+      "__outstatic": {
+        "commit": "77105f5a9041c9304746064bb0c5398533fe6bbf",
+        "hash": "2316318812",
+        "path": "outstatic/content/docs/environments.mdx"
+      },
+      "author": {
+        "name": "Riley Chen",
+        "picture": "/images/avatar-riley-chen.svg"
+      },
+      "collection": "docs",
+      "description": "Test mode and live mode are fully separate: different API keys, endpoints, events and logs. Build and test safely, then switch keys to go live.",
+      "order": 1,
+      "publishedAt": "2026-10-05T09:00:00.000Z",
+      "section": "configuration",
+      "slug": "environments",
+      "status": "published",
+      "title": "Test and live environments"
+    },
+    {
+      "__outstatic": {
+        "commit": "75256fafd6a1569346a2c44258241a4123779636",
+        "hash": "4145128940",
+        "path": "outstatic/content/docs/events.mdx"
+      },
+      "author": {
+        "name": "Sam Okafor",
+        "picture": "/images/avatar-sam-okafor.svg"
+      },
+      "collection": "docs",
+      "description": "An event is something that happened in your application. Learn how to name event types, what goes in a payload and how Relay keeps events from being sent twice.",
+      "order": 1,
+      "publishedAt": "2026-10-02T09:00:00.000Z",
+      "section": "concepts",
+      "slug": "events",
+      "status": "published",
+      "title": "Events and event types"
+    },
+    {
+      "__outstatic": {
+        "commit": "0769389d75193d78435606df5ded989cd7d607f5",
+        "hash": "3858310060",
+        "path": "outstatic/content/docs/introduction.mdx"
+      },
+      "author": {
+        "name": "Riley Chen",
+        "picture": "/images/avatar-riley-chen.svg"
+      },
+      "collection": "docs",
+      "description": "Acme Relay sends webhooks for you: post an event once and Relay signs it, delivers it to every subscribed endpoint and retries until it gets through.",
+      "order": 1,
+      "publishedAt": "2026-10-01T09:00:00.000Z",
+      "section": "getting-started",
+      "seoTitle": "Acme Relay documentation: webhook delivery API",
+      "slug": "introduction",
+      "status": "published",
+      "title": "Introduction",
+      "updatedAt": "2026-12-02T10:00:00.000Z"
+    },
+    {
+      "__outstatic": {
+        "commit": "b7d88dfcc69f7d6054d9a2a94129a2111a690926",
+        "hash": "608218173",
+        "path": "outstatic/content/docs/ordered-delivery.mdx"
+      },
+      "author": {
+        "name": "Sam Okafor",
+        "picture": "/images/avatar-sam-okafor.svg"
+      },
+      "collection": "docs",
+      "description": "Unreleased: deliver events to an endpoint one at a time, in the order they were sent. This page is a draft and is not published.",
+      "order": 5,
+      "publishedAt": "2026-12-09T09:00:00.000Z",
+      "section": "concepts",
+      "slug": "ordered-delivery",
+      "status": "draft",
+      "title": "Ordered delivery"
+    },
+    {
+      "__outstatic": {
+        "commit": "1583e78f227b39fc5a84450c61f2aa50b8d078ee",
+        "hash": "1542632813",
+        "path": "outstatic/content/docs/quickstart.mdx"
+      },
+      "author": {
+        "name": "Riley Chen",
+        "picture": "/images/avatar-riley-chen.svg"
+      },
+      "collection": "docs",
+      "description": "Create an API key, register an endpoint and send your first event. You'll see the delivery arrive in a few minutes.",
+      "order": 2,
+      "publishedAt": "2026-10-01T09:30:00.000Z",
+      "section": "getting-started",
+      "slug": "quickstart",
+      "status": "published",
+      "title": "Quickstart",
+      "updatedAt": "2026-11-11T15:00:00.000Z"
+    },
+    {
+      "__outstatic": {
+        "commit": "633dc234b3a8fe003f0a42885c5ae3dab1b9f8a4",
+        "hash": "4255707729",
+        "path": "outstatic/content/docs/rate-limits.mdx"
+      },
+      "author": {
+        "name": "Riley Chen",
+        "picture": "/images/avatar-riley-chen.svg"
+      },
+      "collection": "docs",
+      "description": "Relay limits API requests per key. Learn the limits, the headers that report them and how to back off when you hit one.",
+      "order": 2,
+      "publishedAt": "2026-10-05T10:00:00.000Z",
+      "section": "configuration",
+      "slug": "rate-limits",
+      "status": "published",
+      "title": "Rate limits",
+      "updatedAt": "2026-11-11T15:00:00.000Z"
+    },
+    {
+      "__outstatic": {
+        "commit": "7ce75438cfcec098e48e6449c97c9b179adb8e21",
+        "hash": "3238558153",
+        "path": "outstatic/content/docs/sdks.mdx"
+      },
+      "author": {
+        "name": "Sam Okafor",
+        "picture": "/images/avatar-sam-okafor.svg"
+      },
+      "collection": "docs",
+      "description": "Official SDKs for Node.js and Python wrap the REST API with typed methods, automatic retries and signature verification.",
+      "order": 1,
+      "publishedAt": "2026-10-06T09:00:00.000Z",
+      "section": "integrations",
+      "slug": "sdks",
+      "status": "published",
+      "title": "Server SDKs",
+      "updatedAt": "2026-12-02T10:00:00.000Z"
+    },
+    {
+      "__outstatic": {
+        "commit": "23faff31605ea185bfe138bdaec557feeaf10956",
+        "hash": "3090507699",
+        "path": "outstatic/content/docs/webhook-signatures.mdx"
+      },
+      "author": {
+        "name": "Sam Okafor",
+        "picture": "/images/avatar-sam-okafor.svg"
+      },
+      "collection": "docs",
+      "description": "Every webhook carries a Relay-Signature header. Check it with the endpoint's signing secret before you trust the request.",
+      "order": 4,
+      "publishedAt": "2026-10-03T09:00:00.000Z",
+      "section": "concepts",
+      "seoTitle": "Verify Acme Relay webhook signatures (HMAC-SHA256)",
+      "slug": "webhook-signatures",
+      "status": "published",
+      "title": "Verifying signatures",
+      "updatedAt": "2026-10-14T12:00:00.000Z"
+    },
+    {
+      "__outstatic": {
+        "commit": "202be6609c0a89d900ca196467c828f76ed9bd2b",
+        "hash": "3195096314",
+        "path": "outstatic/content/guides/idempotent-handlers-in-python.mdx"
+      },
+      "author": {
+        "name": "Sam Okafor",
+        "picture": "/images/avatar-sam-okafor.svg"
+      },
+      "collection": "guides",
+      "description": "Relay delivers at least once. Make your handler safe to run twice by recording event IDs and doing the work in one transaction.",
+      "difficulty": "advanced",
+      "publishedAt": "2026-11-17T09:00:00.000Z",
+      "slug": "idempotent-handlers-in-python",
+      "status": "published",
+      "tags": [
+        {
+          "label": "Reliability",
+          "value": "reliability"
+        },
+        {
+          "label": "Python",
+          "value": "python"
+        }
+      ],
+      "title": "Build idempotent webhook handlers in Python"
+    },
+    {
+      "__outstatic": {
+        "commit": "28a9994cfdfec6de82dd10d0389bd993b3596d1a",
+        "hash": "1772405459",
+        "path": "outstatic/content/guides/receive-webhooks-locally.mdx"
+      },
+      "author": {
+        "name": "Riley Chen",
+        "picture": "/images/avatar-riley-chen.svg"
+      },
+      "collection": "guides",
+      "description": "Forward real deliveries to a server on localhost, trigger test events and replay failures while you build your handler.",
+      "difficulty": "beginner",
+      "publishedAt": "2026-10-12T09:00:00.000Z",
+      "seoTitle": "Test webhooks locally with the Acme Relay CLI",
+      "slug": "receive-webhooks-locally",
+      "status": "published",
+      "tags": [
+        {
+          "label": "Getting started",
+          "value": "getting-started"
+        },
+        {
+          "label": "Local development",
+          "value": "local-development"
+        }
+      ],
+      "title": "Receive webhooks on your laptop with the Relay CLI"
+    },
+    {
+      "__outstatic": {
+        "commit": "8699ec8c1896a6b773862fa2cfb05fb5058b5c96",
+        "hash": "1906773887",
+        "path": "outstatic/content/guides/route-events-with-filters.mdx"
+      },
+      "author": {
+        "name": "Riley Chen",
+        "picture": "/images/avatar-riley-chen.svg"
+      },
+      "collection": "guides",
+      "description": "Send each event only where it's needed: subscribe endpoints to event type patterns, then narrow them down with payload filters.",
+      "difficulty": "intermediate",
+      "publishedAt": "2026-11-03T09:00:00.000Z",
+      "slug": "route-events-with-filters",
+      "status": "published",
+      "tags": [
+        {
+          "label": "Filtering",
+          "value": "filtering"
+        },
+        {
+          "label": "Reliability",
+          "value": "reliability"
+        }
+      ],
+      "title": "Route events to different services with filters"
+    },
+    {
+      "__outstatic": {
+        "commit": "c21f7e978752567f7fe24049c2e276f2ba28f2b8",
+        "hash": "2703127",
+        "path": "outstatic/content/guides/verify-signatures-in-nodejs.mdx"
+      },
+      "author": {
+        "name": "Sam Okafor",
+        "picture": "/images/avatar-sam-okafor.svg"
+      },
+      "collection": "guides",
+      "description": "Read the raw body, check the Relay-Signature header and reject anything that doesn't match, using only Node's built-in modules.",
+      "difficulty": "intermediate",
+      "publishedAt": "2026-10-20T09:00:00.000Z",
+      "slug": "verify-signatures-in-nodejs",
+      "status": "published",
+      "tags": [
+        {
+          "label": "Security",
+          "value": "security"
+        },
+        {
+          "label": "Node.js",
+          "value": "nodejs"
+        }
+      ],
+      "title": "Verify webhook signatures in a Node.js server",
+      "updatedAt": "2026-10-27T09:00:00.000Z"
+    },
+    {
+      "__outstatic": {
+        "commit": "fc6a794a62b3e069c9dabe8f309e5e439cc7138e",
+        "hash": "1458535530",
+        "path": "outstatic/content/support/endpoint-disabled.mdx"
+      },
+      "author": {
+        "name": "Riley Chen",
+        "picture": "/images/avatar-riley-chen.svg"
+      },
+      "category": "troubleshooting",
+      "collection": "support",
+      "description": "Relay disables an endpoint after five days of consecutive failures. Fix the receiver, re-enable the endpoint and retry what it missed.",
+      "order": 3,
+      "publishedAt": "2026-10-15T11:00:00.000Z",
+      "slug": "endpoint-disabled",
+      "status": "published",
+      "title": "My endpoint was disabled",
+      "updatedAt": "2026-12-02T10:00:00.000Z"
+    },
+    {
+      "__outstatic": {
+        "commit": "4ecf1f308913e6a8a47d92cfbee2c8870cd73ef1",
+        "hash": "3976232326",
+        "path": "outstatic/content/support/ip-addresses.mdx"
+      },
+      "author": {
+        "name": "Sam Okafor",
+        "picture": "/images/avatar-sam-okafor.svg"
+      },
+      "category": "security",
+      "collection": "support",
+      "description": "Relay sends every delivery from a fixed set of IP ranges, so you can allow them in a firewall. Verify signatures as well.",
+      "order": 1,
+      "publishedAt": "2026-10-16T09:00:00.000Z",
+      "slug": "ip-addresses",
+      "status": "published",
+      "title": "Which IP addresses send webhooks?"
+    },
+    {
+      "__outstatic": {
+        "commit": "0320b58870b7c1ffa01bb333c3c689ad281f4709",
+        "hash": "3296321583",
+        "path": "outstatic/content/support/rotate-api-keys.mdx"
+      },
+      "author": {
+        "name": "Riley Chen",
+        "picture": "/images/avatar-riley-chen.svg"
+      },
+      "category": "account",
+      "collection": "support",
+      "description": "Replace an API key without downtime, or revoke a leaked key immediately. Every key action is recorded in the audit log.",
+      "order": 1,
+      "publishedAt": "2026-10-16T10:00:00.000Z",
+      "slug": "rotate-api-keys",
+      "status": "published",
+      "title": "Rotate or revoke an API key"
+    },
+    {
+      "__outstatic": {
+        "commit": "388ac2fc40ca65bf65175b968154bc69f2edb213",
+        "hash": "1482490786",
+        "path": "outstatic/content/support/signature-verification-fails.mdx"
+      },
+      "author": {
+        "name": "Sam Okafor",
+        "picture": "/images/avatar-sam-okafor.svg"
+      },
+      "category": "troubleshooting",
+      "collection": "support",
+      "description": "If every request fails verification, the cause is almost always a re-serialized body, the wrong secret or a clock that's out of sync.",
+      "order": 2,
+      "publishedAt": "2026-10-15T10:00:00.000Z",
+      "slug": "signature-verification-fails",
+      "status": "published",
+      "title": "Signature verification fails"
+    },
+    {
+      "__outstatic": {
+        "commit": "931287e65c5a07baca9b473adba6d7f89eca9a03",
+        "hash": "2659701843",
+        "path": "outstatic/content/support/webhooks-not-arriving.mdx"
+      },
+      "author": {
+        "name": "Riley Chen",
+        "picture": "/images/avatar-riley-chen.svg"
+      },
+      "category": "troubleshooting",
+      "collection": "support",
+      "description": "Work through the usual causes in order: no matching endpoint, the wrong environment, a paused or disabled endpoint, or a receiver that responds with an error.",
+      "order": 1,
+      "publishedAt": "2026-10-15T09:00:00.000Z",
+      "slug": "webhooks-not-arriving",
+      "status": "published",
+      "title": "Why aren't my webhooks arriving?",
+      "updatedAt": "2026-12-02T10:00:00.000Z"
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+---
+import Icon from '@/components/Icon.astro';
+import Logo from '@/components/Logo.astro';
+import SearchButton from '@/components/SearchButton.astro';
+import ThemeToggle from '@/components/ThemeToggle.astro';
+import { NAV_LINKS, SITE, SOCIAL_LINKS } from '@/config';
+
+const path = Astro.url.pathname;
+const isCurrent = (href: string) => path.startsWith(href);
+const iconButton = 'rounded-md p-2 text-muted transition-colors hover:bg-surface hover:text-fg';
+---
+
+<header class="sticky top-0 z-40 border-b border-border bg-bg/90 backdrop-blur-md supports-[backdrop-filter]:bg-bg/80">
+  <div class="mx-auto flex min-h-16 max-w-[90rem] flex-wrap items-center gap-x-3 px-4 sm:px-6">
+    <button
+      type="button"
+      class={`-ml-2 lg:hidden ${iconButton}`}
+      aria-haspopup="dialog"
+      aria-controls="nav-drawer"
+      data-drawer-open
+      data-js-only
+    >
+      <span class="sr-only">Open navigation</span>
+      <Icon name="menu" />
+    </button>
+
+    <Logo />
+
+    <nav aria-label="Main" class="order-last -mx-2 w-full overflow-x-auto lg:order-none lg:mx-0 lg:ml-6 lg:w-auto">
+      <ul data-nav-links class="hidden gap-1 pb-3 lg:flex lg:pb-0">
+        {
+          NAV_LINKS.map(({ href, label }) => (
+            <li>
+              <a
+                href={href}
+                class="block rounded-md px-3 py-2 text-sm font-medium whitespace-nowrap text-muted transition-colors hover:text-fg aria-[current=page]:text-accent"
+                aria-current={isCurrent(href) ? 'page' : undefined}
+              >
+                {label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="ml-auto flex items-center gap-1">
+      <SearchButton variant="header" />
+      {
+        SITE.version && (
+          <a
+            href="/changelog/"
+            class="hidden rounded-full border border-border px-2.5 py-0.5 text-xs font-medium text-muted transition-colors hover:border-accent hover:text-accent md:inline-block"
+          >
+            <span class="sr-only">Current version: </span>
+            {SITE.version}
+          </a>
+        )
+      }
+      {
+        SOCIAL_LINKS.map(({ href, label, icon }) => (
+          <a href={href} class={`hidden sm:inline-flex ${iconButton}`} rel="noopener">
+            <Icon name={icon} label={label} />
+          </a>
+        ))
+      }
+      <ThemeToggle />
+    </div>
+  </div>
+</header>

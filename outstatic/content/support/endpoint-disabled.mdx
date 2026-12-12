@@ -1,0 +1,46 @@
+---
+title: "My endpoint was disabled"
+status: "published"
+description: "Relay disables an endpoint after five days of consecutive failures. Fix the receiver, re-enable the endpoint and retry what it missed."
+category: "troubleshooting"
+order: 3
+publishedAt: "2026-10-15T11:00:00.000Z"
+updatedAt: "2026-12-02T10:00:00.000Z"
+author:
+  name: "Riley Chen"
+  picture: "/images/avatar-riley-chen.svg"
+slug: "endpoint-disabled"
+---
+
+import { Callout, Step, Steps } from '@/components/mdx';
+
+When every delivery to an endpoint has failed for five days in a row, Relay disables it and emails your account owners. This stops retries from piling up against a receiver that's gone.
+
+<Steps>
+<Step title="Find out why it failed">
+
+Open the endpoint and look at the most recent failed attempts. [Why aren't my webhooks arriving?](/support/webhooks-not-arriving/) explains each error.
+
+</Step>
+<Step title="Fix the receiver">
+
+Deploy the fix, or update the endpoint URL if it moved. You can check it with `relay trigger` and a test endpoint first.
+
+</Step>
+<Step title="Re-enable the endpoint">
+
+Click **Enable** on the endpoint page, or update its `status` to `enabled` through the API. New events are delivered from this point on.
+
+</Step>
+<Step title="Retry what it missed">
+
+Re-enabling doesn't resend old events. Use **Deliveries → Failed → Retry all**, available since [Relay 1.8](/changelog/bulk-retries/).
+
+</Step>
+</Steps>
+
+<Callout type="note">
+
+Deliveries can be retried for 30 days in live mode, while their events are kept. Older events can't be resent.
+
+</Callout>

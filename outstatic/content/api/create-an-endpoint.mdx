@@ -1,0 +1,98 @@
+---
+title: "Create an endpoint"
+status: "published"
+description: "Register a URL to receive webhooks for a set of event types. The response is the only time the full signing secret is returned by the API."
+group: "endpoints"
+method: "POST"
+endpoint: "/v1/endpoints"
+order: 1
+publishedAt: "2026-10-01T11:00:00.000Z"
+updatedAt: "2026-11-03T09:00:00.000Z"
+author:
+  name: "Sam Okafor"
+  picture: "/images/avatar-sam-okafor.svg"
+slug: "create-an-endpoint"
+---
+
+import { Callout, Tab, Tabs } from '@/components/mdx';
+
+## Body parameters
+
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| `url` | string | Yes | Where to send webhooks. `https://` in live mode; must be publicly reachable. |
+| `event_types` | string[] | Yes | Event types or patterns to subscribe to, like `invoice.paid`, `invoice.*` or `*`. |
+| `description` | string | No | Shown in the dashboard. Up to 200 characters. |
+| `filter` | object[] | No | Payload conditions that must all match. See [Route events with filters](/guides/route-events-with-filters/). |
+| `max_concurrency` | integer | No | Maximum parallel requests to this URL, 1 to 20. Default 20. |
+| `status` | string | No | `enabled` (default) or `paused`. |
+
+## Request
+
+<Tabs label="Request example" syncKey="language">
+<Tab label="curl">
+
+```bash
+curl https://api.relay.example.com/v1/endpoints \
+  -H "Authorization: Bearer $RELAY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "url": "https://hooks.customer.example.com/relay",
+    "description": "Customer 88 production",
+    "event_types": ["invoice.*"]
+  }'
+```
+
+</Tab>
+<Tab label="Node.js">
+
+```js
+const endpoint = await relay.endpoints.create({
+  url: 'https://hooks.customer.example.com/relay',
+  description: 'Customer 88 production',
+  event_types: ['invoice.*'],
+});
+```
+
+</Tab>
+<Tab label="Python">
+
+```python
+endpoint = relay.endpoints.create(
+    url="https://hooks.customer.example.com/relay",
+    description="Customer 88 production",
+    event_types=["invoice.*"],
+)
+```
+
+</Tab>
+</Tabs>
+
+## Response
+
+```json title="201 Created"
+{
+  "id": "ep_5Tn2qR8vYx",
+  "url": "https://hooks.customer.example.com/relay",
+  "description": "Customer 88 production",
+  "event_types": ["invoice.*"],
+  "filter": [],
+  "max_concurrency": 20,
+  "status": "enabled",
+  "signing_secret": "rsec_9d2f1a…",
+  "created_at": "2026-12-01T14:30:00Z"
+}
+```
+
+<Callout type="warning" title="Store the signing secret">
+
+`signing_secret` is only returned in full when the endpoint is created. Later responses show the last four characters. Hand it to whoever operates the receiving server, over a secure channel.
+
+</Callout>
+
+## Errors
+
+| Status | Code | Reason |
+| --- | --- | --- |
+| `400` | `url_invalid` | The URL isn't valid, uses `http://` in live mode, or points to a private network. |
+| `400` | `event_types_empty` | `event_types` is missing or empty. |

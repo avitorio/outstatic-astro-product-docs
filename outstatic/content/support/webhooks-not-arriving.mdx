@@ -1,0 +1,45 @@
+---
+title: "Why aren't my webhooks arriving?"
+status: "published"
+description: "Work through the usual causes in order: no matching endpoint, the wrong environment, a paused or disabled endpoint, or a receiver that responds with an error."
+category: "troubleshooting"
+order: 1
+publishedAt: "2026-10-15T09:00:00.000Z"
+updatedAt: "2026-12-02T10:00:00.000Z"
+author:
+  name: "Riley Chen"
+  picture: "/images/avatar-riley-chen.svg"
+slug: "webhooks-not-arriving"
+---
+
+Start from the event and follow it to the endpoint. Open **Events** in the dashboard and find the event by its ID or type.
+
+## The event has no deliveries
+
+Relay found no endpoint to send it to.
+
+- **Wrong environment.** Events sent with a `rly_test_` key only go to test endpoints, and live keys only to live endpoints. Check the **Test mode** switch in the dashboard matches the key you used.
+- **No matching event type.** The endpoint's `event_types` must include the event's type, or a pattern that matches it, like `invoice.*`.
+- **A filter excludes it.** If the endpoint has a payload filter, use **Endpoints → Test filter** with the event's payload.
+
+## The delivery is pending
+
+- **The endpoint is paused.** Deliveries wait until it's resumed.
+- **A retry is scheduled.** The delivery log shows the next attempt time. You can [retry it now](/api/retry-a-delivery/).
+
+## The delivery failed
+
+Open the delivery and look at the last attempt:
+
+| What you see | Likely cause |
+| --- | --- |
+| `Connection refused` or `DNS error` | The URL is wrong, or the server isn't running or isn't public. |
+| `TLS error` | The certificate is expired, self-signed or doesn't match the host name. |
+| `Timeout` | The receiver took longer than 15 seconds. Respond first, then do the work. |
+| `3xx` status | Relay doesn't follow redirects. Update the endpoint URL to the final address. |
+| `401` or `403` status | The receiver is rejecting the request, often a [signature check](/support/signature-verification-fails/) or a firewall. |
+| `5xx` status | The receiver crashed. Check its logs for the `Relay-Delivery-Id` shown in the attempt. |
+
+## The endpoint is disabled
+
+Relay disables endpoints after five days of failures. See [My endpoint was disabled](/support/endpoint-disabled/).

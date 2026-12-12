@@ -1,0 +1,45 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import { components } from '@/components/mdx';
+import DocsLayout from '@/layouts/DocsLayout.astro';
+import { editUrl, getDocSections, lastUpdated, seoTitle, type Doc } from '@/lib/content';
+import { entryJsonLd } from '@/lib/seo';
+
+export const getStaticPaths = (async () => {
+  const sections = await getDocSections();
+  return sections.flatMap((section) =>
+    section.items.map((doc) => ({ params: { slug: doc.id }, props: { doc, section: section.label } })),
+  );
+}) satisfies GetStaticPaths;
+
+interface Props {
+  doc: Doc;
+  section: string;
+}
+
+const { doc, section } = Astro.props;
+const { Content, headings } = await render(doc);
+const updated = lastUpdated(doc);
+---
+
+<DocsLayout
+  area="docs"
+  title={seoTitle(doc)}
+  description={doc.data.description || undefined}
+  type="article"
+  publishedTime={doc.data.publishedAt}
+  modifiedTime={updated}
+  jsonLd={entryJsonLd(doc, Astro.site)}
+  heading={doc.data.title}
+  lead={doc.data.description}
+  breadcrumbs={[{ label: section }, { label: doc.data.title }]}
+  headings={headings}
+  updated={updated}
+  editUrl={editUrl(doc)}
+  searchable
+>
+  <div class="prose">
+    <Content components={components} />
+  </div>
+</DocsLayout>

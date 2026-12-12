@@ -1,0 +1,54 @@
+---
+import FormattedDate from '@/components/FormattedDate.astro';
+import Icon from '@/components/Icon.astro';
+import DocsLayout from '@/layouts/DocsLayout.astro';
+import { SITE } from '@/config';
+import { areaLabel, badgeVariant, entryUrl, getReleases } from '@/lib/content';
+import { areaBreadcrumbJsonLd } from '@/lib/seo';
+
+const releases = await getReleases();
+---
+
+<DocsLayout
+  area="changelog"
+  title={areaLabel('changelog')}
+  description={`Release notes for ${SITE.name}: new features, improvements, fixes and deprecations.`}
+  jsonLd={areaBreadcrumbJsonLd('changelog', Astro.site)}
+  heading="Changelog"
+  lead="New features, improvements, fixes and deprecations, newest first."
+>
+  <a href="/changelog/rss.xml" slot="meta" class="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:underline">
+    <Icon name="rss" size={16} /> Subscribe with RSS
+  </a>
+
+  <ol class="border-l border-border">
+    {
+      releases.map((release) => (
+        <li class="relative pb-12 pl-6 last:pb-0 sm:pl-8">
+          <span class="absolute top-1.5 -left-[5px] size-[9px] rounded-full border-2 border-bg bg-accent" aria-hidden="true" />
+          <p class="flex flex-wrap items-center gap-3 text-sm text-muted">
+            {release.data.version && <span class="badge badge--accent font-mono">v{release.data.version}</span>}
+            <FormattedDate date={release.data.publishedAt} />
+          </p>
+          <h2 class="mt-2 text-xl font-semibold tracking-tight text-fg">
+            <a href={entryUrl(release)} class="hover:text-accent">
+              {release.data.title}
+            </a>
+          </h2>
+          {release.data.description && <p class="mt-2 text-muted">{release.data.description}</p>}
+          {release.data.tags.length > 0 && (
+            <ul class="mt-3 flex flex-wrap gap-1.5" aria-label="Changes in this release">
+              {release.data.tags.map((tag) => (
+                <li class={`badge badge--${badgeVariant(tag.value)}`}>{tag.label}</li>
+              ))}
+            </ul>
+          )}
+          <a href={entryUrl(release)} class="mt-3 inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline">
+            Read the release notes<span class="sr-only"> for {release.data.title}</span>
+            <Icon name="arrow-right" size={14} />
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+</DocsLayout>

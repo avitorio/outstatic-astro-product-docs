@@ -1,0 +1,106 @@
+---
+title: "Editing these docs with Outstatic"
+status: "published"
+description: "How this site's content maps to Outstatic collections and fields, and how sidebar order, drafts and search follow from what you save."
+section: "contributing"
+order: 1
+publishedAt: "2026-10-08T09:00:00.000Z"
+updatedAt: "2026-12-02T10:00:00.000Z"
+author:
+  name: "Riley Chen"
+  picture: "/images/avatar-riley-chen.svg"
+slug: "editing-these-docs"
+---
+
+import { Callout, Step, Steps } from '@/components/mdx';
+
+Every page on this site is a Markdown (MDX) file in the `outstatic/content` folder of this repository. You can edit them in any text editor, or in [Outstatic](https://outstatic.com), a Git-based CMS: content is saved as Markdown in your GitHub repository, with no database. The hosted dashboard at [outstatic.com](https://outstatic.com) edits Markdown in any GitHub repository, including this Astro site.
+
+## Connect the repository
+
+<Steps>
+<Step title="Sign in">
+
+Sign in at [outstatic.com](https://outstatic.com) and select a workspace.
+
+</Step>
+<Step title="Create a project">
+
+Click **New Project** and choose **Connect a repository**.
+
+</Step>
+<Step title="Pick the repository">
+
+Select the GitHub account and the repository with these docs. The project initially uses the repository's default branch. If the docs live in a subfolder of a monorepo, set that folder.
+
+</Step>
+<Step title="Open the project">
+
+Create the project, then open it to manage the content.
+
+</Step>
+</Steps>
+
+See the [Outstatic documentation](https://outstatic.com/docs) for more about projects.
+
+## Collections
+
+Each area of the site is one collection, listed in `outstatic/content/collections.json`. Each collection's custom fields are defined in its own `schema.json`.
+
+| Collection | Folder | Shows up at | Custom fields |
+| --- | --- | --- | --- |
+| Docs | `outstatic/content/docs` | `/docs/<slug>/` | `description`, `section`, `order`, `seoTitle`, `updatedAt` |
+| Guides | `outstatic/content/guides` | `/guides/<slug>/` | `description`, `difficulty`, `tags`, `seoTitle`, `updatedAt` |
+| API Reference | `outstatic/content/api` | `/api/<slug>/` | `description`, `group`, `method`, `endpoint`, `order`, `updatedAt` |
+| Changelog | `outstatic/content/changelog` | `/changelog/<slug>/` and the RSS feed | `version`, `description`, `tags` |
+| Support | `outstatic/content/support` | `/support/<slug>/` | `description`, `category`, `order`, `updatedAt` |
+
+A field's id is its frontmatter key. This page, for example, starts like this:
+
+```yaml title="outstatic/content/docs/editing-these-docs.mdx"
+---
+title: "Editing these docs with Outstatic"
+status: "published"
+description: "How this site's content maps to Outstatic collections and fields, …"
+section: "contributing"
+order: 1
+publishedAt: "2026-10-08T09:00:00.000Z"
+updatedAt: "2026-12-02T10:00:00.000Z"
+author:
+  name: "Riley Chen"
+  picture: "/images/avatar-riley-chen.svg"
+slug: "editing-these-docs"
+---
+```
+
+## Sidebar order
+
+- **Docs** are grouped by their `section` field. The order of the sections, and their labels, come from `DOCS_SECTIONS` in `src/config.ts`. Inside a section, pages are sorted by `order`, lowest first.
+- **API pages** work the same way, with `group` and `API_GROUPS`.
+- **Support articles** use `category` and `SUPPORT_CATEGORIES`.
+- **Guides** are grouped by `difficulty` (`GUIDE_LEVELS`), newest first.
+- **Release notes** are listed newest first, by publish date.
+
+To add a section, add a value to the `section` field in `outstatic/content/docs/schema.json` (or in the dashboard's field settings), then add the same value to `DOCS_SECTIONS` with its label. The previous and next links at the bottom of each page follow the sidebar order.
+
+## Drafts
+
+Only documents with `status: "published"` are built. A draft doesn't appear on any page, in the sidebar, in search, in the sitemap or in the RSS feed. Publish it when it's ready.
+
+## Components
+
+Pages are MDX, so they can use the components in `src/components/mdx`: `Callout`, `Steps` and `Step`, `Tabs` and `Tab`, `Badge`, `Card` and `CardGrid`, and `ApiEndpoint`. This page uses `Steps` for the setup and `Callout` below.
+
+<Callout type="tip" title="Saving starts a deploy">
+
+When you save in the dashboard, the change is committed to your GitHub repository. If your host builds from the repository, every save starts a new deploy, and the search index is rebuilt with it.
+
+</Callout>
+
+## Images
+
+Images uploaded in the dashboard are stored in `public/images/` and served from `/images/…`, as configured in `outstatic/config.json`.
+
+## Self-hosting the dashboard
+
+You can also run the Outstatic dashboard yourself instead of using the hosted one. See [Other frameworks](https://outstatic.com/docs/using-outstatic-for-markdown-content) in the Outstatic docs.

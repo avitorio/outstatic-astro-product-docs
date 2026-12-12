@@ -1,0 +1,37 @@
+---
+import Icon from '@/components/Icon.astro';
+import type { SidebarLink } from '@/lib/content';
+
+interface Props {
+  prev?: SidebarLink;
+  next?: SidebarLink;
+}
+
+const { prev, next } = Astro.props;
+const card = 'group flex flex-col rounded-xl border border-border p-4 transition-colors hover:border-accent';
+---
+
+{
+  (prev || next) && (
+    <nav aria-label="Previous and next pages" class="grid gap-4 sm:grid-cols-2">
+      {prev ? (
+        <a href={prev.href} rel="prev" class={card}>
+          <span class="flex items-center gap-1.5 text-xs text-muted">
+            <Icon name="arrow-left" size={14} /> Previous
+          </span>
+          <span class="mt-1 font-medium text-fg group-hover:text-accent">{prev.label}</span>
+        </a>
+      ) : (
+        <span class="hidden sm:block" />
+      )}
+      {next && (
+        <a href={next.href} rel="next" class={`${card} sm:items-end sm:text-right`}>
+          <span class="flex items-center gap-1.5 text-xs text-muted">
+            Next <Icon name="arrow-right" size={14} />
+          </span>
+          <span class="mt-1 font-medium text-fg group-hover:text-accent">{next.label}</span>
+        </a>
+      )}
+    </nav>
+  )
+}

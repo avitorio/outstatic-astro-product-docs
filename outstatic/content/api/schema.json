@@ -1,0 +1,88 @@
+{
+  "title": "api",
+  "type": "object",
+  "properties": {
+    "description": {
+      "title": "Description",
+      "description": "One or two sentences shown under the page title, on the API index and in search results.",
+      "required": true,
+      "fieldType": "Text",
+      "dataType": "string"
+    },
+    "group": {
+      "title": "Group",
+      "description": "The API sidebar group this page belongs to. Groups appear in the order set in src/config.ts.",
+      "required": true,
+      "fieldType": "Select",
+      "dataType": "string",
+      "values": [
+        {
+          "value": "overview",
+          "label": "Overview"
+        },
+        {
+          "value": "events",
+          "label": "Events"
+        },
+        {
+          "value": "endpoints",
+          "label": "Endpoints"
+        },
+        {
+          "value": "deliveries",
+          "label": "Deliveries"
+        }
+      ]
+    },
+    "method": {
+      "title": "HTTP method",
+      "description": "Optional. Leave empty for pages that don't document a single request, like an overview.",
+      "required": false,
+      "fieldType": "Select",
+      "dataType": "string",
+      "values": [
+        {
+          "value": "GET",
+          "label": "GET"
+        },
+        {
+          "value": "POST",
+          "label": "POST"
+        },
+        {
+          "value": "PUT",
+          "label": "PUT"
+        },
+        {
+          "value": "PATCH",
+          "label": "PATCH"
+        },
+        {
+          "value": "DELETE",
+          "label": "DELETE"
+        }
+      ]
+    },
+    "endpoint": {
+      "title": "Endpoint path",
+      "description": "Optional. The request path, e.g. /v1/events/{event_id}. Shown next to the method.",
+      "required": false,
+      "fieldType": "String",
+      "dataType": "string"
+    },
+    "order": {
+      "title": "Order",
+      "description": "Position in its group, lowest first. Also sets the previous/next links.",
+      "required": true,
+      "fieldType": "Number",
+      "dataType": "number"
+    },
+    "updatedAt": {
+      "title": "Last updated",
+      "description": "Optional. Shown as the page's last updated date. Falls back to the published date.",
+      "required": false,
+      "fieldType": "Date",
+      "dataType": "date"
+    }
+  }
+}

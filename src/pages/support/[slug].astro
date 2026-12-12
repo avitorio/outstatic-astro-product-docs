@@ -1,0 +1,47 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import ContactSupport from '@/components/ContactSupport.astro';
+import { components } from '@/components/mdx';
+import DocsLayout from '@/layouts/DocsLayout.astro';
+import { editUrl, getSupportGroups, lastUpdated, type SupportArticle } from '@/lib/content';
+import { entryJsonLd } from '@/lib/seo';
+
+export const getStaticPaths = (async () => {
+  const groups = await getSupportGroups();
+  return groups.flatMap((group) =>
+    group.items.map((article) => ({ params: { slug: article.id }, props: { article, category: group.label } })),
+  );
+}) satisfies GetStaticPaths;
+
+interface Props {
+  article: SupportArticle;
+  category: string;
+}
+
+const { article, category } = Astro.props;
+const { Content, headings } = await render(article);
+const updated = lastUpdated(article);
+---
+
+<DocsLayout
+  area="support"
+  title={article.data.title}
+  description={article.data.description || undefined}
+  type="article"
+  publishedTime={article.data.publishedAt}
+  modifiedTime={updated}
+  jsonLd={entryJsonLd(article, Astro.site)}
+  heading={article.data.title}
+  lead={article.data.description}
+  breadcrumbs={[{ label: category }, { label: article.data.title }]}
+  headings={headings}
+  updated={updated}
+  editUrl={editUrl(article)}
+  searchable
+>
+  <div class="prose">
+    <Content components={components} />
+  </div>
+  <ContactSupport />
+</DocsLayout>

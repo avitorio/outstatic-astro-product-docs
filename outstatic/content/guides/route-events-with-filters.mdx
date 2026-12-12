@@ -1,0 +1,87 @@
+---
+title: "Route events to different services with filters"
+status: "published"
+description: "Send each event only where it's needed: subscribe endpoints to event type patterns, then narrow them down with payload filters."
+difficulty: "intermediate"
+publishedAt: "2026-11-03T09:00:00.000Z"
+tags:
+  - label: "Filtering"
+    value: "filtering"
+  - label: "Reliability"
+    value: "reliability"
+author:
+  name: "Riley Chen"
+  picture: "/images/avatar-riley-chen.svg"
+slug: "route-events-with-filters"
+---
+
+import { ApiEndpoint, Callout } from '@/components/mdx';
+
+As a product grows, one endpoint receiving every event becomes a bottleneck. In this guide you'll split traffic between three services: billing, notifications and an audit log, each with its own endpoint and only the events it cares about.
+
+## The setup
+
+| Service | Needs |
+| --- | --- |
+| Billing | `invoice.*` events, but only for paid plans |
+| Notifications | `user.created` and `invoice.paid` |
+| Audit log | Everything |
+
+## Event type patterns
+
+Event type patterns cover most routing. Create the notifications endpoint with two exact types:
+
+<ApiEndpoint method="POST" path="/v1/endpoints" />
+
+```json
+{
+  "url": "https://notify.internal.example.com/relay",
+  "description": "Notifications service",
+  "event_types": ["user.created", "invoice.paid"]
+}
+```
+
+And the audit log with a wildcard:
+
+```json
+{
+  "url": "https://audit.internal.example.com/relay",
+  "description": "Audit log",
+  "event_types": ["*"]
+}
+```
+
+## Payload filters
+
+Billing only needs invoices for paid plans. Add a `filter`: a list of conditions on payload fields that must all match.
+
+```json
+{
+  "url": "https://billing.internal.example.com/relay",
+  "description": "Billing service",
+  "event_types": ["invoice.*"],
+  "filter": [
+    { "field": "plan.tier", "operator": "in", "value": ["team", "business"] }
+  ]
+}
+```
+
+| Operator | Matches when the field… |
+| --- | --- |
+| `eq` | equals `value` |
+| `neq` | doesn't equal `value` |
+| `in` | is one of the values in the `value` list |
+| `exists` | is present (`value: true`) or absent (`value: false`) |
+| `gt`, `lt` | is a number greater or less than `value` |
+
+Fields use dot notation for nested objects, like `plan.tier`. An event that matches the event type but not the filter is skipped for that endpoint, with no delivery and no attempt.
+
+<Callout type="tip" title="Check before you deploy">
+
+**Endpoints → Test filter** in the dashboard lets you paste a payload and see which endpoints would receive it.
+
+</Callout>
+
+## Keep filters simple
+
+Filters run for every event, and they're easy to get wrong silently: a typo in a field name just means "never matches". Prefer more specific event types (`invoice.paid.business`) when a filter grows past two or three conditions.

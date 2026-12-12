@@ -1,0 +1,24 @@
+---
+/**
+ * A heading with a "#" link to itself that appears on hover. Used automatically for
+ * Markdown h2/h3 headings (see H2.astro and H3.astro). The link is hidden from screen
+ * readers and the search index: the table of contents already links every heading.
+ */
+interface Props {
+  level: 2 | 3;
+  id?: string;
+}
+
+const { level, id, ...rest } = Astro.props;
+const Tag = `h${level}` as const;
+---
+
+<Tag id={id} {...rest}>
+  <slot />{
+    id && (
+      <a href={`#${id}`} class="heading-anchor" aria-hidden="true" tabindex="-1" data-pagefind-ignore>
+        #
+      </a>
+    )
+  }
+</Tag>

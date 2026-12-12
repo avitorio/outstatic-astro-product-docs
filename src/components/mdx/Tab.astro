@@ -1,0 +1,13 @@
+---
+/** One panel inside <Tabs>. The body accepts Markdown (leave a blank line after the opening tag). */
+interface Props {
+  label: string;
+}
+
+const { label } = Astro.props;
+---
+
+<div class="tab-panel" data-tab-panel data-label={label}>
+  <p class="tab-panel__label" data-pagefind-ignore>{label}</p>
+  <slot />
+</div>

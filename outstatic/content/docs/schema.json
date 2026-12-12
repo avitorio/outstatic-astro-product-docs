@@ -1,0 +1,63 @@
+{
+  "title": "docs",
+  "type": "object",
+  "properties": {
+    "description": {
+      "title": "Description",
+      "description": "One or two sentences shown under the page title, in search results and as the meta description.",
+      "required": true,
+      "fieldType": "Text",
+      "dataType": "string"
+    },
+    "section": {
+      "title": "Section",
+      "description": "The sidebar section this page belongs to. Sections appear in the order set in src/config.ts.",
+      "required": true,
+      "fieldType": "Select",
+      "dataType": "string",
+      "values": [
+        {
+          "value": "getting-started",
+          "label": "Getting started"
+        },
+        {
+          "value": "concepts",
+          "label": "Core concepts"
+        },
+        {
+          "value": "configuration",
+          "label": "Configuration"
+        },
+        {
+          "value": "integrations",
+          "label": "Integrations"
+        },
+        {
+          "value": "contributing",
+          "label": "Contributing"
+        }
+      ]
+    },
+    "order": {
+      "title": "Order",
+      "description": "Position in its sidebar section, lowest first. Also sets the previous/next links.",
+      "required": true,
+      "fieldType": "Number",
+      "dataType": "number"
+    },
+    "seoTitle": {
+      "title": "SEO Title",
+      "description": "Optional title for search engines and social cards. Falls back to the page title.",
+      "required": false,
+      "fieldType": "Text",
+      "dataType": "string"
+    },
+    "updatedAt": {
+      "title": "Last updated",
+      "description": "Optional. Shown as the page's last updated date. Falls back to the published date.",
+      "required": false,
+      "fieldType": "Date",
+      "dataType": "date"
+    }
+  }
+}

@@ -1,0 +1,47 @@
+---
+import DocsLayout from '@/layouts/DocsLayout.astro';
+import { SITE } from '@/config';
+import { areaLabel, entryUrl, getApiGroups } from '@/lib/content';
+import { areaBreadcrumbJsonLd } from '@/lib/seo';
+
+const groups = await getApiGroups();
+---
+
+<DocsLayout
+  area="api"
+  title={areaLabel('api')}
+  description={`Reference for the ${SITE.name} REST API: authentication, events, endpoints and deliveries, with request and response examples.`}
+  jsonLd={areaBreadcrumbJsonLd('api', Astro.site)}
+  heading="API reference"
+  lead={`The ${SITE.name} REST API: every request, parameter and response, with examples you can copy.`}
+>
+  <div class="space-y-12">
+    {
+      groups.map((group) => (
+        <section aria-labelledby={`group-${group.value}`}>
+          <h2 id={`group-${group.value}`} class="mb-4 text-xl font-semibold tracking-tight text-fg">
+            {group.label}
+          </h2>
+          <ul class="divide-y divide-border overflow-hidden rounded-xl border border-border">
+            {group.items.map((page) => (
+              <li>
+                <a href={entryUrl(page)} class="group flex flex-col gap-1.5 px-4 py-3.5 transition-colors hover:bg-surface sm:flex-row sm:items-baseline sm:gap-4">
+                  <span class="flex min-w-0 items-center gap-2.5 sm:w-80 sm:shrink-0">
+                    {page.data.method && (
+                      <span class={`method method--${page.data.method.toLowerCase()}`}>{page.data.method}</span>
+                    )}
+                    <span class="font-medium text-fg group-hover:text-accent">{page.data.title}</span>
+                  </span>
+                  <span class="min-w-0 text-sm text-muted">
+                    {page.data.endpoint && <code class="mr-2 font-mono text-[0.8125rem] text-fg-soft">{page.data.endpoint}</code>}
+                    <span class="block sm:inline">{page.data.description}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+</DocsLayout>

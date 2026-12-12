@@ -1,0 +1,63 @@
+---
+title: "Introduction"
+seoTitle: "Acme Relay documentation: webhook delivery API"
+status: "published"
+description: "Acme Relay sends webhooks for you: post an event once and Relay signs it, delivers it to every subscribed endpoint and retries until it gets through."
+section: "getting-started"
+order: 1
+publishedAt: "2026-10-01T09:00:00.000Z"
+updatedAt: "2026-12-02T10:00:00.000Z"
+author:
+  name: "Riley Chen"
+  picture: "/images/avatar-riley-chen.svg"
+slug: "introduction"
+---
+
+import { Card, CardGrid } from '@/components/mdx';
+
+Acme Relay is a webhook delivery API. Your application sends an event to Relay once, and Relay takes care of the rest: it finds every endpoint subscribed to that event type, signs the request, delivers it, and retries with backoff when an endpoint is down.
+
+You keep your code focused on what happened. Relay handles who needs to know, and makes sure they find out.
+
+## How it works
+
+1. **You send an event.** A single `POST /v1/events` request with an event type, like `invoice.paid`, and a JSON payload.
+2. **Relay fans it out.** Every enabled endpoint whose filters match the event type gets its own delivery.
+3. **Relay delivers and retries.** Each delivery is a signed HTTPS `POST`. Any `2xx` response counts as success. Anything else is retried on a fixed schedule for up to three days.
+4. **You can see everything.** Every event, delivery and attempt is logged with the request, the response and the timing, so you can debug a failed webhook without asking your customer for logs.
+
+## Key terms
+
+| Term | Meaning |
+| --- | --- |
+| Event | Something that happened in your application, with a type and a JSON payload. |
+| Event type | A name like `invoice.paid` or `user.created`. Endpoints subscribe to event types. |
+| Endpoint | An HTTPS URL that receives webhooks, usually owned by one of your customers. |
+| Delivery | One event sent to one endpoint. A delivery has one or more attempts. |
+| Attempt | A single HTTP request to an endpoint, with its response status and timing. |
+| Signing secret | A per-endpoint secret used to sign each request, so receivers can verify it came from Relay. |
+
+## Where to go next
+
+<CardGrid>
+<Card title="Quickstart" href="/docs/quickstart/" icon="rocket">
+
+Create an endpoint and send your first event in a few minutes.
+
+</Card>
+<Card title="Core concepts" href="/docs/events/" icon="layers">
+
+Learn how events, endpoints and deliveries fit together.
+
+</Card>
+<Card title="API reference" href="/api/" icon="code">
+
+Every request and response, with examples in curl, Node.js and Python.
+
+</Card>
+<Card title="Guides" href="/guides/" icon="book">
+
+Step-by-step tutorials, from local testing to idempotent handlers.
+
+</Card>
+</CardGrid>

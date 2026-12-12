@@ -1,0 +1,276 @@
+---
+/**
+ * Full-text search with Pagefind (https://pagefind.app), as a modal dialog.
+ *
+ * `npm run build` runs `pagefind --site dist` after the Astro build, which writes the
+ * index and its small client to dist/pagefind/. This dialog loads that client on first
+ * use, so search works on the built site (`npm run preview` or any host), not in `npm run dev`.
+ *
+ * Open with the search buttons, Ctrl+K / ⌘K or "/". Arrow keys move through the results,
+ * Enter opens one and Escape closes the dialog.
+ */
+import Icon from '@/components/Icon.astro';
+---
+
+<dialog id="search-dialog" class="search-dialog" aria-label="Search the documentation" data-search-dialog>
+  <div class="flex items-center gap-3 border-b border-border px-4">
+    <Icon name="search" class="shrink-0 text-muted" />
+    <label for="search-input" class="sr-only">Search the documentation</label>
+    <input
+      id="search-input"
+      type="search"
+      role="combobox"
+      aria-expanded="false"
+      aria-controls="search-results"
+      aria-autocomplete="list"
+      aria-describedby="search-help"
+      autocomplete="off"
+      autocapitalize="off"
+      spellcheck="false"
+      enterkeyhint="go"
+      placeholder="Search docs, guides, API reference…"
+      class="h-14 min-w-0 flex-1 bg-transparent text-base text-fg outline-none placeholder:text-muted [&::-webkit-search-cancel-button]:hidden"
+      data-search-input
+    />
+    <button
+      type="button"
+      class="shrink-0 rounded-md border border-border px-1.5 py-0.5 text-xs font-medium text-muted transition-colors hover:text-fg"
+      data-search-close
+    >
+      <span aria-hidden="true">Esc</span>
+      <span class="sr-only">Close search</span>
+    </button>
+  </div>
+
+  <div class="min-h-0 flex-1 overflow-y-auto px-3 py-3">
+    <p class="px-2 py-6 text-center text-sm text-muted empty:hidden" role="status" data-search-status></p>
+    <ul id="search-results" role="listbox" aria-label="Search results" class="search-results space-y-1.5" data-search-results></ul>
+  </div>
+
+  <div id="search-help" class="hidden items-center gap-4 border-t border-border px-4 py-2.5 text-xs text-muted sm:flex">
+    <span><kbd class="font-sans font-semibold">↑</kbd> <kbd class="font-sans font-semibold">↓</kbd> to move</span>
+    <span><kbd class="font-sans font-semibold">Enter</kbd> to open</span>
+    <span><kbd class="font-sans font-semibold">Esc</kbd> to close</span>
+  </div>
+</dialog>
+
+<script>
+  interface PagefindSubResult {
+    title: string;
+    url: string;
+    excerpt: string;
+    locations: number[];
+  }
+  interface PagefindResultData {
+    url: string;
+    excerpt: string;
+    meta: Record<string, string | undefined>;
+    sub_results?: PagefindSubResult[];
+  }
+  interface Pagefind {
+    init?: () => Promise<void>;
+    search: (query: string) => Promise<{ results: { id: string; data: () => Promise<PagefindResultData> }[] }>;
+  }
+
+  const MAX_RESULTS = 10;
+  const DEV_MESSAGE =
+    'Search is available after you build the site: run npm run build, then npm run preview.';
+  const MISSING_MESSAGE = 'Search isn’t available right now: the search index wasn’t found.';
+
+  const dialog = document.querySelector<HTMLDialogElement>('[data-search-dialog]');
+  const input = document.querySelector<HTMLInputElement>('[data-search-input]');
+  const list = document.querySelector<HTMLUListElement>('[data-search-results]');
+  const status = document.querySelector<HTMLElement>('[data-search-status]');
+
+  if (dialog && input && list && status) {
+    let pagefind: Promise<Pagefind> | undefined;
+    let options: HTMLLIElement[] = [];
+    let active = -1;
+    let latest = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
+    // Show ⌘K instead of Ctrl K on Apple devices.
+    if (/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) {
+      for (const hint of document.querySelectorAll('[data-search-shortcut]')) hint.textContent = '⌘K';
+    }
+
+    const loadPagefind = () => {
+      if (import.meta.env.DEV) return Promise.reject(new Error(DEV_MESSAGE));
+      pagefind ??= (async () => {
+        // A runtime URL, so the bundler leaves this import alone: the file only exists after the build.
+        const url = '/pagefind/pagefind.js';
+        const module = (await import(/* @vite-ignore */ url)) as Pagefind;
+        await module.init?.();
+        return module;
+      })();
+      pagefind.catch(() => (pagefind = undefined));
+      return pagefind;
+    };
+
+    const setStatus = (message: string) => {
+      status.textContent = message;
+    };
+
+    const setActive = (index: number) => {
+      options.forEach((option, i) => option.setAttribute('aria-selected', String(i === index)));
+      active = index;
+      const option = options[index];
+      if (option) {
+        input.setAttribute('aria-activedescendant', option.id);
+        option.scrollIntoView({ block: 'nearest' });
+      } else {
+        input.removeAttribute('aria-activedescendant');
+      }
+    };
+
+    const clearResults = () => {
+      list.replaceChildren();
+      options = [];
+      setActive(-1);
+      input.setAttribute('aria-expanded', 'false');
+    };
+
+    const renderResults = (results: PagefindResultData[], term: string) => {
+      clearResults();
+      results.forEach((result, index) => {
+        // Link to the best-matching section of the page, unless the page title itself matches.
+        const best = [...(result.sub_results ?? [])].sort((a, b) => b.locations.length - a.locations.length)[0];
+        const titleMatches = (result.meta.title ?? '').toLowerCase().includes(term.toLowerCase());
+        const useSection = best && !titleMatches && best.url.includes('#') && best.title !== result.meta.title;
+        const href = useSection ? best.url : result.url;
+
+        const option = document.createElement('li');
+        option.id = `search-result-${index}`;
+        option.setAttribute('role', 'option');
+        option.setAttribute('aria-selected', 'false');
+        option.className = 'search-result rounded-lg border border-transparent';
+
+        const link = document.createElement('a');
+        link.href = href;
+        link.tabIndex = -1;
+        link.className = 'block rounded-lg px-3 py-2.5';
+
+        const meta = document.createElement('span');
+        meta.className = 'block text-xs font-medium text-muted';
+        meta.textContent = [result.meta.section, useSection ? result.meta.title : undefined].filter(Boolean).join(' › ');
+
+        const title = document.createElement('span');
+        title.className = 'search-result__title mt-0.5 block font-medium text-fg';
+        title.textContent = (useSection ? best.title : result.meta.title) || href;
+
+        const excerpt = document.createElement('span');
+        excerpt.className = 'mt-1 line-clamp-2 text-sm text-muted';
+        // Pagefind escapes the page text and only adds <mark> around the matches.
+        excerpt.innerHTML = useSection ? best.excerpt : result.excerpt;
+
+        link.append(meta, title, excerpt);
+        option.append(link);
+        option.addEventListener('mousemove', () => active !== index && setActive(index));
+        list.append(option);
+        options.push(option);
+      });
+      input.setAttribute('aria-expanded', String(options.length > 0));
+      if (options.length) setActive(0);
+    };
+
+    const runSearch = async (query: string) => {
+      const id = ++latest;
+      const term = query.trim();
+      if (!term) {
+        clearResults();
+        setStatus('');
+        return;
+      }
+      try {
+        const engine = await loadPagefind();
+        const search = await engine.search(term);
+        const results = await Promise.all(search.results.slice(0, MAX_RESULTS).map((result) => result.data()));
+        if (id !== latest) return;
+        renderResults(results, term);
+        const total = search.results.length;
+        setStatus(
+          total === 0
+            ? `No results for “${term}”.`
+            : total > MAX_RESULTS
+              ? `Showing the top ${MAX_RESULTS} of ${total} results.`
+              : `${total} ${total === 1 ? 'result' : 'results'}.`,
+        );
+        // Keep the visual result count quiet once there are results; the status still announces it.
+        status.classList.toggle('sr-only', total > 0);
+      } catch (error) {
+        if (id !== latest) return;
+        clearResults();
+        status.classList.remove('sr-only');
+        setStatus(import.meta.env.DEV ? DEV_MESSAGE : MISSING_MESSAGE);
+        if (!import.meta.env.DEV) console.warn('Search could not load /pagefind/pagefind.js.', error);
+      }
+    };
+
+    const open = () => {
+      if (dialog.open) return;
+      dialog.showModal();
+      input.select();
+      if (import.meta.env.DEV && !input.value) {
+        status.classList.remove('sr-only');
+        setStatus(DEV_MESSAGE);
+      }
+      loadPagefind().catch(() => {});
+    };
+
+    const close = () => dialog.close();
+
+    for (const button of document.querySelectorAll<HTMLElement>('[data-search-open]')) {
+      button.addEventListener('click', open);
+      // Start loading the index as soon as someone is likely to search.
+      button.addEventListener('pointerenter', () => loadPagefind().catch(() => {}), { once: true });
+    }
+    dialog.querySelector('[data-search-close]')?.addEventListener('click', close);
+
+    // A click on the backdrop (outside the dialog box) closes it.
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) close();
+    });
+
+    // Close after picking a result, so same-page links (#section) don't leave the dialog open.
+    list.addEventListener('click', (event) => {
+      if ((event.target as HTMLElement).closest('a')) close();
+    });
+
+    input.addEventListener('input', () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => runSearch(input.value), 120);
+    });
+
+    input.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        // A search input would only clear its text on the first Escape: close right away instead.
+        event.preventDefault();
+        close();
+      } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        if (!options.length) return;
+        event.preventDefault();
+        const step = event.key === 'ArrowDown' ? 1 : -1;
+        setActive((active + step + options.length) % options.length);
+      } else if (event.key === 'Enter') {
+        const link = options[active]?.querySelector('a');
+        if (!link) return;
+        event.preventDefault();
+        close();
+        link.click();
+      }
+    });
+
+    document.addEventListener('keydown', (event) => {
+      const target = event.target as HTMLElement;
+      const typing = target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName);
+      if (event.key.toLowerCase() === 'k' && (event.metaKey || event.ctrlKey) && !event.altKey) {
+        event.preventDefault();
+        if (dialog.open) close();
+        else open();
+      } else if (event.key === '/' && !typing && !dialog.open) {
+        event.preventDefault();
+        open();
+      }
+    });
+  }
+</script>

@@ -1,0 +1,36 @@
+---
+/**
+ * A highlighted note.
+ *
+ * <Callout type="tip" title="Optional title">Markdown content</Callout>
+ *
+ * Types: note (default), tip, warning, danger. `info` is accepted as an alias of `note`.
+ */
+import Icon from '@/components/Icon.astro';
+
+const VARIANTS = {
+  note: { title: 'Note', icon: 'info' },
+  info: { title: 'Note', icon: 'info' },
+  tip: { title: 'Tip', icon: 'tip' },
+  warning: { title: 'Warning', icon: 'warning' },
+  danger: { title: 'Danger', icon: 'danger' },
+} as const;
+
+interface Props {
+  type?: keyof typeof VARIANTS;
+  title?: string;
+}
+
+const { type = 'note' } = Astro.props;
+const variant = VARIANTS[type] ?? VARIANTS.note;
+const title = Astro.props.title ?? variant.title;
+const modifier = type === 'note' || type === 'info' ? 'info' : type;
+---
+
+<aside class={`callout callout--${modifier}`} aria-label={title}>
+  <Icon name={variant.icon} class="callout__icon" />
+  <div class="callout__body">
+    <p class="callout__title">{title}</p>
+    <slot />
+  </div>
+</aside>

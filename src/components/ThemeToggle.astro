@@ -1,0 +1,48 @@
+---
+import Icon from '@/components/Icon.astro';
+---
+
+<button
+  type="button"
+  class="rounded-md p-2 text-muted transition-colors hover:text-fg"
+  aria-label="Switch to dark theme"
+  data-theme-toggle
+  data-js-only
+>
+  <Icon name="moon" class="dark:hidden" />
+  <Icon name="sun" class="hidden dark:block" />
+</button>
+
+<script>
+  const root = document.documentElement;
+  const button = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+  const systemDark = matchMedia('(prefers-color-scheme: dark)');
+
+  const apply = (theme: 'light' | 'dark') => {
+    root.classList.toggle('dark', theme === 'dark');
+    button?.setAttribute('aria-label', theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+  };
+
+  const stored = () => {
+    try {
+      return localStorage.getItem('theme');
+    } catch {
+      return null;
+    }
+  };
+
+  apply(root.classList.contains('dark') ? 'dark' : 'light');
+
+  button?.addEventListener('click', () => {
+    const next = root.classList.contains('dark') ? 'light' : 'dark';
+    try {
+      localStorage.setItem('theme', next);
+    } catch {}
+    apply(next);
+  });
+
+  // Follow system changes until the reader picks a theme explicitly.
+  systemDark.addEventListener('change', (event) => {
+    if (!stored()) apply(event.matches ? 'dark' : 'light');
+  });
+</script>

@@ -1,0 +1,65 @@
+---
+title: "Relay CLI"
+status: "published"
+description: "Forward webhooks to your machine, trigger test events and tail delivery logs from the terminal."
+section: "integrations"
+order: 2
+publishedAt: "2026-10-06T10:00:00.000Z"
+updatedAt: "2026-11-11T15:00:00.000Z"
+author:
+  name: "Sam Okafor"
+  picture: "/images/avatar-sam-okafor.svg"
+slug: "cli"
+---
+
+import { Callout } from '@/components/mdx';
+
+The Relay CLI is the fastest way to receive webhooks while you develop. It creates a temporary public URL and forwards every delivery to a server on your machine.
+
+## Install
+
+```bash
+npm install --global @acme-relay/cli
+relay --version
+```
+
+Then sign in. This opens your browser and stores a **test mode** key for the CLI:
+
+```bash
+relay login
+```
+
+## Forward webhooks to localhost
+
+```bash
+relay listen --forward-to http://localhost:3000/webhooks
+```
+
+The CLI prints a forwarding URL and creates a temporary test endpoint for it. Every delivery is printed with its status, and your local server's response is sent back to Relay as the attempt result.
+
+```text
+Forwarding https://fwd.relay.example.com/u/7Hk2pQ -> http://localhost:3000/webhooks
+2026-12-01 14:32:08  invoice.paid  evt_2Lq8hX4tVb  -> 200 OK (38 ms)
+```
+
+Filter what you receive with `--events`:
+
+```bash
+relay listen --events "invoice.*" --forward-to http://localhost:3000/webhooks
+```
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `relay login` | Sign in and store a test key for the CLI. |
+| `relay listen` | Create a temporary endpoint and forward deliveries to a local URL. |
+| `relay trigger <type>` | Send a test event with an example payload, e.g. `relay trigger invoice.paid`. |
+| `relay logs` | Tail delivery attempts for your account in real time. |
+| `relay endpoints list` | List endpoints in the current environment. |
+
+<Callout type="note">
+
+The CLI only works in test mode. The temporary endpoint and its forwarding URL are deleted when `relay listen` stops.
+
+</Callout>

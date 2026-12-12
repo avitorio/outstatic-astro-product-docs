@@ -1,0 +1,58 @@
+---
+import Icon from '@/components/Icon.astro';
+import { FOOTER_LINKS, SITE, SOCIAL_LINKS } from '@/config';
+
+const year = new Date().getFullYear();
+const linkClass = 'transition-colors hover:text-fg';
+---
+
+<footer class="border-t border-border bg-surface/60">
+  <div class="mx-auto grid max-w-[90rem] gap-10 px-4 py-12 text-sm text-muted sm:px-6 md:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))]">
+    <div class="max-w-sm space-y-3">
+      <p class="font-semibold text-fg">{SITE.name} {SITE.logoBadge}</p>
+      <p>{SITE.description}</p>
+      {
+        SOCIAL_LINKS.length > 0 && (
+          <ul class="flex gap-3 pt-1">
+            {SOCIAL_LINKS.map(({ href, label, icon }) => (
+              <li>
+                <a href={href} class={linkClass} rel="noopener">
+                  <Icon name={icon} label={label} />
+                </a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </div>
+
+    {
+      FOOTER_LINKS.map((column) => (
+        <nav aria-label={column.title}>
+          <p class="mb-3 font-semibold text-fg">{column.title}</p>
+          <ul class="space-y-2">
+            {column.links.map(({ href, label }) => (
+              <li>
+                <a href={href} class={linkClass}>
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ))
+    }
+  </div>
+
+  <div class="border-t border-border">
+    <div class="mx-auto flex max-w-[90rem] flex-col gap-2 px-4 py-6 text-xs text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
+      <p>&copy; {year} {SITE.name}. All rights reserved.</p>
+      <p>
+        Docs built with{' '}
+        <a href="https://outstatic.com" class="font-medium text-fg-soft underline-offset-4 hover:text-accent hover:underline">Outstatic</a>{' '}
+        and{' '}
+        <a href="https://astro.build" class="font-medium text-fg-soft underline-offset-4 hover:text-accent hover:underline">Astro</a>.
+      </p>
+    </div>
+  </div>
+</footer>

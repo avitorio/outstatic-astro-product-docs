@@ -1,0 +1,45 @@
+{
+  "title": "changelog",
+  "type": "object",
+  "properties": {
+    "version": {
+      "title": "Version",
+      "description": "Release version without the leading v, e.g. 1.8.0.",
+      "required": false,
+      "fieldType": "String",
+      "dataType": "string"
+    },
+    "description": {
+      "title": "Description",
+      "description": "A one-sentence summary for the release notes list, the home page and the RSS feed.",
+      "required": true,
+      "fieldType": "Text",
+      "dataType": "string"
+    },
+    "tags": {
+      "title": "Tags",
+      "description": "What kind of changes this release contains.",
+      "required": false,
+      "fieldType": "Tags",
+      "dataType": "array",
+      "values": [
+        {
+          "value": "new",
+          "label": "New"
+        },
+        {
+          "value": "improved",
+          "label": "Improved"
+        },
+        {
+          "value": "fixed",
+          "label": "Fixed"
+        },
+        {
+          "value": "deprecated",
+          "label": "Deprecated"
+        }
+      ]
+    }
+  }
+}

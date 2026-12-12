@@ -1,0 +1,23 @@
+---
+/** Enables the copy buttons that src/lib/shiki-code-block.ts adds to every code fence. */
+---
+
+<script>
+  if (navigator.clipboard) {
+    for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy-code]')) {
+      button.hidden = false;
+      button.setAttribute('aria-live', 'polite');
+      button.addEventListener('click', async () => {
+        const code = button.closest('.code-block')?.querySelector('pre code');
+        if (!code) return;
+        try {
+          await navigator.clipboard.writeText(code.textContent ?? '');
+          button.textContent = 'Copied!';
+        } catch {
+          button.textContent = 'Copy failed';
+        }
+        setTimeout(() => (button.textContent = 'Copy'), 2000);
+      });
+    }
+  }
+</script>

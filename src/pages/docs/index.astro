@@ -1,0 +1,52 @@
+---
+import Icon from '@/components/Icon.astro';
+import DocsLayout from '@/layouts/DocsLayout.astro';
+import { areaLabel, entryUrl, getDocSections } from '@/lib/content';
+import { areaBreadcrumbJsonLd } from '@/lib/seo';
+import { SITE } from '@/config';
+
+const sections = await getDocSections();
+const first = sections[0]?.items[0];
+---
+
+<DocsLayout
+  area="docs"
+  title={areaLabel('docs')}
+  description={`Everything you need to build with ${SITE.name}: setup, core concepts, configuration and integrations.`}
+  jsonLd={areaBreadcrumbJsonLd('docs', Astro.site)}
+  heading="Documentation"
+  lead={`Everything you need to build with ${SITE.name}, from your first event to production.`}
+>
+  {
+    first && (
+      <a
+        href={entryUrl(first)}
+        class="mb-12 inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-accent-fg transition-colors hover:bg-accent-strong"
+      >
+        Start with {first.data.title} <Icon name="arrow-right" size={16} />
+      </a>
+    )
+  }
+
+  <div class="space-y-12">
+    {
+      sections.map((section) => (
+        <section aria-labelledby={`section-${section.value}`}>
+          <h2 id={`section-${section.value}`} class="mb-4 text-xl font-semibold tracking-tight text-fg">
+            {section.label}
+          </h2>
+          <ul class="grid gap-4 sm:grid-cols-2">
+            {section.items.map((doc) => (
+              <li class="flex">
+                <a href={entryUrl(doc)} class="card w-full">
+                  <span class="card__title">{doc.data.title}</span>
+                  {doc.data.description && <span class="line-clamp-3">{doc.data.description}</span>}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+</DocsLayout>

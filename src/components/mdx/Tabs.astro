@@ -1,0 +1,127 @@
+---
+/**
+ * Accessible tabs. Use with <Tab label="…">:
+ *
+ * <Tabs label="Request example" syncKey="language">
+ *   <Tab label="curl">…</Tab>
+ *   <Tab label="Node.js">…</Tab>
+ *   <Tab label="Python">…</Tab>
+ * </Tabs>
+ *
+ * Tabs with the same `syncKey` switch together (pick Python once and every request
+ * example shows Python), and the choice is remembered on the next visit.
+ * Without JavaScript every panel is shown, one after another, under its label.
+ */
+interface Props {
+  /** Accessible name for the tab list. */
+  label?: string;
+  /** Optional: keep tab groups with the same key in sync. */
+  syncKey?: string;
+}
+
+const { label = 'Tabs', syncKey } = Astro.props;
+---
+
+<div class="tabs" data-tabs data-sync-key={syncKey}>
+  <div class="tabs__list not-prose" role="tablist" aria-label={label} hidden></div>
+  <slot />
+</div>
+
+<script>
+  type TabGroup = { root: HTMLElement; labels: string[]; select: (index: number, focus?: boolean) => void };
+
+  const groups: TabGroup[] = [];
+  const storageKey = (key: string) => `tabs:${key}`;
+  let count = 0;
+
+  const syncAll = (key: string, label: string, source?: TabGroup) => {
+    for (const group of groups) {
+      if (group === source || group.root.dataset.syncKey !== key) continue;
+      const index = group.labels.indexOf(label);
+      if (index >= 0) group.select(index);
+    }
+  };
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-tabs]')) {
+    const list = root.querySelector<HTMLElement>(':scope > [role="tablist"]');
+    const panels = [...root.querySelectorAll<HTMLElement>(':scope > [data-tab-panel]')];
+    if (!list || panels.length === 0) continue;
+
+    const id = `tabs-${++count}`;
+    const labels = panels.map((panel, index) => panel.dataset.label ?? `Tab ${index + 1}`);
+    const buttons = panels.map((panel, index) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'tabs__tab';
+      button.id = `${id}-tab-${index}`;
+      button.setAttribute('role', 'tab');
+      button.textContent = labels[index]!;
+      button.setAttribute('aria-controls', `${id}-panel-${index}`);
+
+      panel.id = `${id}-panel-${index}`;
+      panel.setAttribute('role', 'tabpanel');
+      panel.tabIndex = 0;
+      panel.setAttribute('aria-labelledby', button.id);
+
+      list.append(button);
+      return button;
+    });
+
+    const select = (index: number, focus = false) => {
+      buttons.forEach((button, i) => {
+        const selected = i === index;
+        button.setAttribute('aria-selected', String(selected));
+        button.tabIndex = selected ? 0 : -1;
+        panels[i]!.hidden = !selected;
+      });
+      if (focus) buttons[index]!.focus();
+    };
+
+    const group: TabGroup = { root, labels, select };
+    groups.push(group);
+
+    const choose = (index: number, focus = false) => {
+      select(index, focus);
+      const key = root.dataset.syncKey;
+      if (!key) return;
+      try {
+        localStorage.setItem(storageKey(key), labels[index]!);
+      } catch {}
+      // Keep the chosen tab in place while groups above it change height.
+      const top = root.getBoundingClientRect().top;
+      syncAll(key, labels[index]!, group);
+      scrollBy(0, root.getBoundingClientRect().top - top);
+    };
+
+    list.addEventListener('click', (event) => {
+      const index = buttons.indexOf((event.target as HTMLElement).closest('button')!);
+      if (index >= 0) choose(index);
+    });
+
+    list.addEventListener('keydown', (event) => {
+      const current = buttons.indexOf(document.activeElement as HTMLButtonElement);
+      const last = buttons.length - 1;
+      const next = {
+        ArrowRight: current === last ? 0 : current + 1,
+        ArrowLeft: current === 0 ? last : current - 1,
+        Home: 0,
+        End: last,
+      }[event.key];
+      if (next === undefined) return;
+      event.preventDefault();
+      choose(next, true);
+    });
+
+    let initial = 0;
+    const key = root.dataset.syncKey;
+    if (key) {
+      try {
+        const saved = localStorage.getItem(storageKey(key));
+        if (saved && labels.includes(saved)) initial = labels.indexOf(saved);
+      } catch {}
+    }
+    select(initial);
+    list.hidden = false;
+    root.classList.add('is-enhanced');
+  }
+</script>

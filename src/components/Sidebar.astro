@@ -1,0 +1,49 @@
+---
+import type { SidebarGroup } from '@/lib/content';
+
+interface Props {
+  groups: SidebarGroup[];
+  /** The area this sidebar belongs to, e.g. { href: '/docs/', label: 'Docs' }. */
+  area: { href: string; label: string };
+  /** Prefix for ids, so the desktop sidebar and the mobile drawer copy don't clash. */
+  idPrefix: string;
+}
+
+const { groups, area, idPrefix } = Astro.props;
+const path = Astro.url.pathname;
+const methodClass = (method: string) => `method method--${method.toLowerCase()}`;
+---
+
+<nav aria-label={`${area.label} navigation`} class="text-sm">
+  <a
+    href={area.href}
+    class="mb-5 block rounded-md px-2 py-1 font-semibold text-fg transition-colors hover:text-accent aria-[current=page]:text-accent"
+    aria-current={path === area.href ? 'page' : undefined}
+  >
+    {area.label}
+  </a>
+  {
+    groups.map((group, index) => (
+      <div class="mb-6 last:mb-0">
+        <p id={`${idPrefix}-group-${index}`} class="mb-2 px-2 text-xs font-semibold tracking-wide text-fg uppercase">
+          {group.label}
+        </p>
+        <ul aria-labelledby={`${idPrefix}-group-${index}`} class="ml-2 border-l border-border">
+          {group.links.map((link) => (
+            <li>
+              <a
+                href={link.href}
+                aria-current={path === link.href ? 'page' : undefined}
+                class="-ml-px flex items-center gap-2 border-l border-transparent py-1.5 pr-2 pl-3.5 leading-snug text-muted transition-colors hover:border-border-strong hover:text-fg aria-[current=page]:border-accent aria-[current=page]:font-medium aria-[current=page]:text-accent"
+              >
+                {link.method && <span class={`${methodClass(link.method)} !min-w-11 shrink-0`}>{link.method}</span>}
+                <span class="min-w-0">{link.label}</span>
+                {link.badge && <span class="ml-auto shrink-0 font-mono text-xs text-muted">{link.badge}</span>}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))
+  }
+</nav>

@@ -1,0 +1,57 @@
+---
+title: "Authentication"
+status: "published"
+description: "Authenticate API requests with a secret key in the Authorization header. Test and live keys are separate, and you can rotate them at any time."
+section: "getting-started"
+order: 3
+publishedAt: "2026-10-01T10:00:00.000Z"
+author:
+  name: "Riley Chen"
+  picture: "/images/avatar-riley-chen.svg"
+slug: "authentication"
+---
+
+import { Callout } from '@/components/mdx';
+
+Every request to the Relay API is authenticated with a secret API key, sent as a bearer token:
+
+```http
+GET /v1/endpoints HTTP/1.1
+Host: api.relay.example.com
+Authorization: Bearer rly_test_...
+```
+
+Requests without a valid key fail with `401 Unauthorized`. Requests with a key that lacks a permission fail with `403 Forbidden`.
+
+## Key types
+
+| Prefix | Environment | Use it for |
+| --- | --- | --- |
+| `rly_test_` | Test | Development and CI. Test events are only delivered to test endpoints. |
+| `rly_live_` | Live | Production. Live events are delivered to live endpoints. |
+
+Test and live mode are completely separate: endpoints, events and deliveries created with a test key are invisible to live keys, and the other way around. See [Test and live environments](/docs/environments/).
+
+## Restricted keys
+
+By default, a key can call every endpoint of the API. When you create a key you can restrict it to a set of permissions instead:
+
+| Permission | Allows |
+| --- | --- |
+| `events:write` | Sending events. A good fit for the services that only publish events. |
+| `events:read` | Listing and retrieving events and their deliveries. |
+| `endpoints:write` | Creating, updating and deleting endpoints. |
+| `endpoints:read` | Listing and retrieving endpoints. |
+| `deliveries:write` | Retrying deliveries. |
+
+Give each service the smallest set it needs. A service that only sends events should use an `events:write` key.
+
+<Callout type="warning" title="Keep keys on the server">
+
+API keys are secrets. Never put them in browser code, mobile apps or a public repository. If a key leaks, [rotate it](/support/rotate-api-keys/) right away.
+
+</Callout>
+
+## Signing secrets are different
+
+API keys authenticate *your* requests to Relay. Signing secrets work the other way: each endpoint has its own secret, which Relay uses to sign the webhooks it sends, so the receiver can check they're genuine. See [Verifying signatures](/docs/webhook-signatures/).

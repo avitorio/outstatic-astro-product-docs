@@ -1,0 +1,27 @@
+---
+title: "Faster delivery log search"
+status: "published"
+description: "Search delivery logs by event ID, delivery ID, status code or payload text, and keep filters when you share a link."
+version: "1.7.0"
+publishedAt: "2026-11-11T14:00:00.000Z"
+tags:
+  - label: "Improved"
+    value: "improved"
+  - label: "Fixed"
+    value: "fixed"
+author:
+  name: "Riley Chen"
+  picture: "/images/avatar-riley-chen.svg"
+slug: "delivery-log-search"
+---
+
+## Improved
+
+- **Delivery log search** now matches event IDs, delivery IDs, response status codes and text in the payload, and returns results as you type.
+- Filters are kept in the URL, so you can share a link to "failed deliveries to this endpoint since Monday" with a teammate.
+- Rate limit responses include the standard `RateLimit-Limit`, `RateLimit-Remaining` and `RateLimit-Reset` headers. See [Rate limits](/docs/rate-limits/).
+
+## Fixed
+
+- Paused endpoints could show deliveries as **failed** instead of **queued** in the log.
+- The endpoint page showed the wrong time zone for the last attempt in some browsers.

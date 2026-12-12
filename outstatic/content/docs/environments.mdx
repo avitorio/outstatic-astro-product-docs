@@ -1,0 +1,56 @@
+---
+title: "Test and live environments"
+status: "published"
+description: "Test mode and live mode are fully separate: different API keys, endpoints, events and logs. Build and test safely, then switch keys to go live."
+section: "configuration"
+order: 1
+publishedAt: "2026-10-05T09:00:00.000Z"
+author:
+  name: "Riley Chen"
+  picture: "/images/avatar-riley-chen.svg"
+slug: "environments"
+---
+
+import { Callout, Step, Steps } from '@/components/mdx';
+
+Every Relay account has two environments. The API key you use decides which one a request goes to.
+
+| | Test | Live |
+| --- | --- | --- |
+| API key prefix | `rly_test_` | `rly_live_` |
+| Endpoint URLs | `https://` or `http://` | `https://` only |
+| Event retention | 7 days | 30 days |
+| Rate limit | 25 requests per second | 100 requests per second |
+| Delivered to | Test endpoints only | Live endpoints only |
+
+Nothing crosses between them. A test event is never delivered to a live endpoint, and endpoints created in test mode don't exist in live mode.
+
+## Going live
+
+<Steps>
+<Step title="Create a live API key">
+
+In **Settings → API keys**, create a key and choose **Live**. Consider a [restricted key](/docs/authentication/#restricted-keys) for services that only send events.
+
+</Step>
+<Step title="Recreate your endpoints in live mode">
+
+Endpoints aren't copied from test mode. Create them again with the live key, using `https://` URLs. Each one gets a new signing secret.
+
+</Step>
+<Step title="Swap the key in your deployment">
+
+Set the live key in your production secrets, for example as `RELAY_API_KEY`. No code changes are needed.
+
+</Step>
+</Steps>
+
+<Callout type="tip">
+
+Keep a separate test key for your CI pipeline. Tests can then send real events to a test endpoint and assert on the delivery log, without touching production.
+
+</Callout>
+
+## Dashboard
+
+The dashboard has a **Test mode** switch in the top bar. It changes which environment you're looking at, not which one your code uses.
