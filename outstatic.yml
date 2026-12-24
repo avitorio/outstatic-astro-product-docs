@@ -1,0 +1,180 @@
+# What this repository holds and how it is edited. Outstatic reads this file
+# from the root of the repository.
+
+media:
+  - { name: images, label: Images, input: public/images }
+
+# Fields that every collection has.
+components:
+  title: { type: string, required: true }
+  status:
+    type: select
+    required: true
+    default: published
+    description: The site leaves out drafts.
+    options:
+      values:
+        - { value: published, label: Published }
+        - { value: draft, label: Draft }
+  publishedAt: { type: date, label: Published at, required: true }
+  author:
+    fields:
+      - { name: name, type: string }
+      - { name: picture, type: image }
+  slug:
+    type: string
+    description: The end of the page's address. Left empty, it is the name of the file.
+  tags:
+    list: true
+    fields:
+      - { name: label, type: string, required: true }
+      - { name: value, type: string, required: true, description: "In lowercase with dashes, such as getting-started." }
+
+content:
+  - name: docs
+    icon: book-open
+    type: collection
+    path: outstatic/content/docs
+    filename: "{primary}.mdx"
+    view:
+      fields: [title, section, order]
+      default: { sort: order, order: asc }
+    fields:
+      - { name: title, component: title }
+      - { name: status, component: status }
+      - { name: description, type: text, required: true, description: "One or two sentences, shown under the title and in search results." }
+      - name: section
+        type: select
+        required: true
+        description: The part of the sidebar. Their order is in src/config.ts.
+        options:
+          values:
+            - { value: getting-started, label: Getting started }
+            - { value: concepts, label: Core concepts }
+            - { value: configuration, label: Configuration }
+            - { value: integrations, label: Integrations }
+            - { value: contributing, label: Contributing }
+      - { name: order, type: number, required: true, description: "Position among its neighbours, lowest first. Also sets the previous and next links." }
+      - { name: seoTitle, label: SEO title, type: string, description: "For search results and social cards. Left empty, it is the title of the page." }
+      - { name: updatedAt, label: Last updated, type: date, description: "Left empty, the page shows the day it was published." }
+      - { name: publishedAt, component: publishedAt }
+      - { name: author, component: author }
+      - { name: slug, component: slug }
+      - { name: body, type: rich-text }
+
+  - name: guides
+    icon: bookmark
+    type: collection
+    path: outstatic/content/guides
+    filename: "{primary}.mdx"
+    view:
+      fields: [title, difficulty, publishedAt]
+      default: { sort: publishedAt, order: desc }
+    fields:
+      - { name: title, component: title }
+      - { name: status, component: status }
+      - { name: description, type: text, required: true, description: "One or two sentences, shown on the card and in search results." }
+      - name: difficulty
+        type: select
+        required: true
+        options:
+          values:
+            - { value: beginner, label: Beginner }
+            - { value: intermediate, label: Intermediate }
+            - { value: advanced, label: Advanced }
+      - { name: seoTitle, label: SEO title, type: string, description: "For search results and social cards. Left empty, it is the title of the guide." }
+      - { name: updatedAt, label: Last updated, type: date, description: "Left empty, the page shows the day it was published." }
+      - { name: publishedAt, component: publishedAt }
+      - { name: tags, component: tags }
+      - { name: author, component: author }
+      - { name: slug, component: slug }
+      - { name: body, type: rich-text }
+
+  - name: api
+    label: API reference
+    icon: code
+    type: collection
+    path: outstatic/content/api
+    filename: "{primary}.mdx"
+    view:
+      fields: [title, group, method]
+      default: { sort: order, order: asc }
+    fields:
+      - { name: title, component: title }
+      - { name: status, component: status }
+      - { name: description, type: text, required: true, description: "One or two sentences, shown under the title and in search results." }
+      - name: group
+        type: select
+        required: true
+        description: The part of the sidebar. Their order is in src/config.ts.
+        options:
+          values:
+            - { value: overview, label: Overview }
+            - { value: events, label: Events }
+            - { value: endpoints, label: Endpoints }
+            - { value: deliveries, label: Deliveries }
+      - name: method
+        label: HTTP method
+        type: select
+        description: Leave empty for a page that is not about one request.
+        options:
+          values:
+            - { value: GET, label: GET }
+            - { value: POST, label: POST }
+            - { value: PUT, label: PUT }
+            - { value: PATCH, label: PATCH }
+            - { value: DELETE, label: DELETE }
+      - { name: endpoint, label: Endpoint path, type: string, description: "Such as /v1/events/{event_id}, shown next to the method." }
+      - { name: order, type: number, required: true, description: "Position among its neighbours, lowest first. Also sets the previous and next links." }
+      - { name: updatedAt, label: Last updated, type: date, description: "Left empty, the page shows the day it was published." }
+      - { name: publishedAt, component: publishedAt }
+      - { name: author, component: author }
+      - { name: slug, component: slug }
+      - { name: body, type: rich-text }
+
+  - name: changelog
+    icon: megaphone
+    type: collection
+    path: outstatic/content/changelog
+    filename: "{primary}.mdx"
+    view:
+      fields: [title, version, publishedAt]
+      default: { sort: publishedAt, order: desc }
+    fields:
+      - { name: title, component: title }
+      - { name: status, component: status }
+      - { name: version, type: string, description: "Without the leading v, such as 1.8.0." }
+      - { name: description, type: text, required: true, description: "One sentence for the list, the home page and the RSS feed." }
+      - { name: publishedAt, component: publishedAt }
+      - { name: tags, component: tags }
+      - { name: author, component: author }
+      - { name: slug, component: slug }
+      - { name: body, type: rich-text }
+
+  - name: support
+    icon: message-square
+    type: collection
+    path: outstatic/content/support
+    filename: "{primary}.mdx"
+    view:
+      fields: [title, category, order]
+      default: { sort: order, order: asc }
+    fields:
+      - { name: title, component: title }
+      - { name: status, component: status }
+      - { name: description, type: text, required: true, description: "One or two sentences, shown on the support page and in search results." }
+      - name: category
+        type: select
+        required: true
+        description: Their order is in src/config.ts.
+        options:
+          values:
+            - { value: troubleshooting, label: Troubleshooting }
+            - { value: security, label: Security }
+            - { value: account, label: Account and access }
+      - { name: order, type: number, required: true, description: "Position among its neighbours, lowest first. Also sets the previous and next links." }
+      - { name: updatedAt, label: Last updated, type: date, description: "Left empty, the page shows the day it was published." }
+      - { name: publishedAt, component: publishedAt }
+      - { name: author, component: author }
+      - { name: slug, component: slug }
+      - { name: body, type: rich-text }
